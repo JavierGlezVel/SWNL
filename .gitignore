@@ -1,11 +1,61 @@
-*.iml
-.kotlin
+# Kotlin / Android: build output and local caches
+.kotlin/
+.gradle/
 build/
-.DS_Store
-captures
+out/
+captures/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+
+# Local SDK paths and IDE state
+local.properties
+*.iml
+.idea/workspace.xml
+.idea/shelf/
+.idea/caches/
+.idea/misc.xml
+.idea/modules.xml
+.idea/migrations.xml
+
+# Environment variables (keep example files versioned)
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+
+# Signing credentials and provisioning profiles
+keystore.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.mobileprovision
+*.provisionprofile
+
+# Xcode: keep the project and shared schemes
 **/module.xcodeproj/*
 !**/module.xcodeproj/project.pbxproj
 !**/module.xcodeproj/xcshareddata/
 !**/module.xcodeproj/project.xcworkspace/
 **/xcshareddata/WorkspaceSettings.xcsettings
-xcuserdata
+xcuserdata/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# Operating system and editor temporary files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
