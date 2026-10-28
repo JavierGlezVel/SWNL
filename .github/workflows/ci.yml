@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master, main, develop, 'release/**']
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [master, main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitflow:
+    name: Gitflow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate pull request branches
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        shell: python
+        run: |
+          import os
+          import re
+          import sys
+
+          if os.environ["EVENT_NAME"] != "pull_request":
+              print("Branch routing is checked on pull requests.")
+              sys.exit(0)
+
+          base = os.environ["BASE_REF"]
+          head = os.environ["HEAD_REF"]
+          same_repo = os.environ["HEAD_REPO"] == os.environ["BASE_REPO"]
+          feature = re.fullmatch(r"features/[^/]+", head) is not None
+          release = re.fullmatch(r"release/[^/]+", head) is not None
+          hotfix = re.fullmatch(r"hotfix/[^/]+", head) is not None
+          production = head in {"main", "master"}
+
+          allowed = (
+              (base == "develop" and (feature or release or hotfix or production))
+              or (base in {"main", "master"} and (release or hotfix))
+              or (re.fullmatch(r"release/[^/]+", base) and (hotfix or production))
+          )
+          if not same_repo or not allowed or head == base:
+              sys.exit(f"Gitflow: merge not allowed: {head} -> {base}")
+          print(f"Gitflow: {head} -> {base} is valid.")
+
+  android:
+    name: Android tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run common and Android tests
+        run: ./kotlin test -p android
+      - name: Save test logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-test-reports
+          path: |
+            build/reports/
+            build/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ios:
+    name: iOS tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify Apple Silicon and Xcode
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          xcrun simctl list devices available
+      - name: Run common and iOS simulator tests
+        run: ./kotlin test -p iosSimulatorArm64
+      - name: Save test logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-test-reports
+          path: |
+            build/reports/
+            build/logs/
+          if-no-files-found: ignore
+          retention-days: 7
