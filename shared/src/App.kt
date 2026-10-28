@@ -1,50 +1,107 @@
 package com.app.swnl
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.reload.DevelopmentEntryPoint
-import org.jetbrains.compose.resources.painterResource
-
-import com.app.swnl.resources.Res
-import com.app.swnl.resources.compose_multiplatform
 
 @Composable
-@Preview
 @DevelopmentEntryPoint
 fun App() {
+    val storage = rememberSportsStorage()
+    val repository = remember(storage) { SportsRepository(storage) }
+    var sports by remember { mutableStateOf<List<String>>(emptyList()) }
+    var loaded by remember { mutableStateOf(false) }
+    var loadError by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun loadSports() {
+        try {
+            sports = repository.load()
+            loaded = true
+            loadError = false
+        } catch (_: Exception) {
+            loadError = true
+        }
+    }
+
+    LaunchedEffect(repository) { loadSports() }
+
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.safeContentPadding().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text("Mis deportes", style = MaterialTheme.typography.headlineLarge)
+                Text("Tu diario empieza con los deportes que practicas.")
+                when {
+                    loadError -> {
+                        Text("No se han podido cargar tus deportes. Vuelve a intentarlo.")
+                        Button(onClick = { loadSports() }) { Text("Reintentar") }
+                    }
+                    !loaded -> CircularProgressIndicator()
+                    else -> {
+                        Button(onClick = { editing = true; error = null }) {
+                            Text("Añadir deporte")
+                        }
+                        if (sports.isEmpty()) {
+                            Text("Todavía no tienes deportes. Añade el primero para empezar.")
+                        } else {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(sports, key = { it }) { sport ->
+                                    Card(modifier = Modifier.fillMaxWidth()) {
+                                        Text(sport, modifier = Modifier.padding(16.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
+            }
+            if (editing && loaded && !loadError) {
+                fun cancel() {
+                    editing = false
+                    name = ""
+                    error = null
+                }
+                AlertDialog(
+                    onDismissRequest = { cancel() },
+                    title = { Text("Añadir deporte") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it; error = null },
+                                label = { Text("Nombre del deporte") },
+                                placeholder = { Text("Por ejemplo, Natación") },
+                                singleLine = true,
+                                isError = error != null,
+                                supportingText = { error?.let { Text(it) } },
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            try {
+                                sports = repository.add(name)
+                                cancel()
+                            } catch (exception: IllegalArgumentException) {
+                                error = exception.message
+                            } catch (_: Exception) {
+                                error = "No se ha podido guardar. Vuelve a intentarlo."
+                            }
+                        }) { Text("Guardar") }
+                    },
+                    dismissButton = { TextButton(onClick = { cancel() }) { Text("Cancelar") } },
+                )
             }
         }
     }

@@ -70,17 +70,24 @@ El mismo recorrido debe servir para un deporte personalizado.
 
 ## Punto de continuación
 
-- Plan general aceptado por el usuario; implementación funcional todavía no iniciada.
-- Próximo paso: concretar la etapa 1 con el usuario, antes de diseñar las pantallas.
-- Documento creado localmente en features/plan-desarrollo; sin commit ni publicación
-  en el momento de su creación. Debe estar disponible en el checkout del siguiente
-  chat; un worktree nuevo no hereda archivos sin commit.
-- No se han ejecutado tests de la app por este cambio exclusivamente documental.
-  Antes de cualquier push o merge deben cumplirse los controles de AGENTS.md.
+- Plan general integrado en `origin/develop` mediante la PR #3.
+- Primer bloque de alcance documentado en [deportes personalizados](docs/alcance/deportes.md),
+  en la rama `features/definir-deportes`, basada en `18e9fec` de `origin/develop`.
+- Por petición del usuario se adelantó la implementación del primer bloque:
+  pantalla «Mis deportes», creación, listado, validaciones y almacenamiento local.
+  No se han implementado sesiones, edición ni eliminación.
+- Próximo paso: revisar la pantalla en dispositivo y completar la validación iOS.
+  Después concretar los datos mínimos de las sesiones.
+- Los cambios de este bloque están locales, sin commit ni publicación. Un worktree
+  nuevo no hereda estos cambios sin commit.
+- Tras aceptar el usuario la licencia SDK, `./kotlin test -p android` terminó
+  correctamente (código 0): 8 tests ejecutados y aprobados, ninguno omitido.
+  iOS y la revisión en dispositivo siguen pendientes. Antes de cualquier push o
+  merge se aplican los controles de AGENTS.md.
 
 ## Mensaje para iniciar el siguiente chat
 
 > Lee AGENTS.md y PLAN_DESARROLLO.md. Vamos a trabajar únicamente en la etapa 1:
-> concretar el alcance de la primera versión del diario deportivo. Explícame las
-> decisiones paso a paso; todavía no implementes las siguientes etapas. Al terminar,
+> revisar y validar el bloque implementado de deportes personalizados. Explícame las
+> decisiones paso a paso; todavía no implementes las siguientes funcionalidades. Al terminar,
 > actualiza el plan con lo acordado y el punto de continuación.
