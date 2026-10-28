@@ -12,12 +12,7 @@ captures/
 # Local SDK paths and IDE state
 local.properties
 *.iml
-.idea/workspace.xml
-.idea/shelf/
-.idea/caches/
-.idea/misc.xml
-.idea/modules.xml
-.idea/migrations.xml
+.idea/
 
 # Environment variables (keep example files versioned)
 .env
