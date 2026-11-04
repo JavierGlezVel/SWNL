@@ -1,86 +1,442 @@
 # Plan de desarrollo de SWNL
 
-Actualizado: 2026-10-28.
+Actualizado: noviembre de 2026.
 
-## Objetivo acordado
+## 1. Nombre del proyecto
 
-Diario deportivo para Android e iOS que permita al usuario gestionar los deportes
-que practica, registrar entrenamientos y consultar su evolución. No se limita a
-un deporte concreto. Más adelante incluirá ejercicios, rutinas y metas.
+**SWNL — Sport With No Limits**
 
-Primera versión útil: elegir un deporte, registrar un entrenamiento y volver a
-consultarlo.
+Aplicación multiplataforma de planificación, registro y seguimiento deportivo
+desarrollada con Kotlin Multiplatform y Compose Multiplatform.
 
-## Forma de trabajo
+El objetivo es ofrecer una experiencia común para cualquier usuario, pero adaptar
+las herramientas, métricas y pantallas principales al deporte practicado.
 
-- Un chat por etapa o funcionalidad pequeña, dentro del proyecto SWNL.
-- Leer AGENTS.md y este documento al iniciar cada chat.
-- Explicar las decisiones y los conceptos antes de implementar cada bloque.
-- Trabajar por incrementos pequeños y repasar qué cambió, por qué y cómo se probó.
-- No avanzar a otra etapa sin que el usuario indique que quiere continuar.
-- Al terminar cada etapa, actualizar aquí decisiones, resultados, pruebas,
-  pendientes y próximo paso. No marcar como terminado lo que no se ha comprobado.
-- Seguir el Gitflow y las validaciones de AGENTS.md.
+---
 
-## Etapas
+## 2. Objetivo general
 
-| Etapa | Resultado esperado | Estado |
-| --- | --- | --- |
-| 1. Alcance | Historias de usuario y criterios de aceptación de la primera versión | En definición |
-| 2. Pantallas | Bocetos y navegación del flujo deporte → sesión → historial | Pendiente |
-| 3. Datos | Modelo inicial y decisión sobre medidas y unidades | Pendiente |
-| 4. Base técnica | Revisión del proyecto, arquitectura sencilla y validación inicial | Pendiente |
-| 5. Deportes | Crear, listar y editar deportes con persistencia local | Pendiente |
-| 6. Diario | Registrar, consultar, editar y eliminar sesiones | Pendiente |
-| 7. Ejercicios y rutinas | Planificaciones reutilizables separadas de las sesiones realizadas | Pendiente |
-| 8. Metas | Objetivos medibles y seguimiento del progreso | Pendiente |
-| 9. Estabilización | Accesibilidad, errores y validación de Android e iOS | Pendiente |
+SWNL permitirá al usuario:
 
-Las etapas grandes pueden dividirse en varios chats. Este orden puede ajustarse
-según las prioridades del usuario.
+- crear una cuenta e iniciar sesión;
+- configurar su perfil deportivo;
+- definir sus objetivos;
+- elegir su deporte principal;
+- planificar entrenamientos;
+- registrar entrenamientos realizados;
+- consultar su evolución;
+- controlar información básica de nutrición;
+- visualizar estadísticas relacionadas con su deporte.
 
-## Etapa 1: propuesta inicial de alcance
+La aplicación tendrá un núcleo común, pero cada deporte podrá presentar
+funcionalidades y métricas específicas.
 
-Esta sección es una propuesta de detalle; el objetivo general ya está acordado.
+---
 
-1. Como usuario, puedo crear un deporte con un nombre elegido por mí y seleccionarlo
-   al registrar una sesión.
-2. Puedo registrar una sesión con deporte, fecha, duración opcional y notas
-   opcionales. Las medidas adicionales se decidirán antes de implementar el modelo.
-3. Puedo ver mis sesiones ordenadas por fecha y abrir sus detalles.
-4. Mis deportes y sesiones se conservan al cerrar y volver a abrir la app.
-5. Puedo corregir y eliminar sesiones. La eliminación de deportes con historial
-   requiere una decisión previa para evitar perder registros involuntariamente.
+## 3. Deportes iniciales
 
-Se propone comenzar con almacenamiento local y sin cuenta. Cuentas,
-sincronización, notificaciones, funciones sociales, GPS y cronómetro en directo
-quedan fuera de este primer alcance propuesto. Registrar duración manualmente
-no implica implementar un cronómetro.
+La primera versión completa de SWNL estará centrada en tres deportes:
 
-Ejemplo de aceptación del recorrido principal: crear «Natación», registrar una
-sesión con fecha, 30 minutos y una nota, cerrar la app y encontrarla al reabrirla.
-El mismo recorrido debe servir para un deporte personalizado.
+### Gimnasio
 
-## Decisiones pendientes
+Permitirá:
 
-- Confirmar los campos mínimos de una sesión y las medidas de la primera versión.
-- Decidir si el usuario creará todos los deportes o también tendrá sugerencias.
-- Definir qué ocurre al retirar un deporte que ya tiene sesiones.
-- Elegir almacenamiento y estructura técnica tras revisar el proyecto existente.
+- crear rutinas;
+- consultar ejercicios;
+- organizar ejercicios dentro de una rutina;
+- registrar series;
+- registrar repeticiones;
+- registrar peso utilizado;
+- guardar entrenamientos;
+- consultar marcas personales;
+- analizar la evolución.
 
-## Punto de continuación
+### Running
 
-- Plan general aceptado por el usuario; implementación funcional todavía no iniciada.
-- Próximo paso: concretar la etapa 1 con el usuario, antes de diseñar las pantallas.
-- Documento creado localmente en features/plan-desarrollo; sin commit ni publicación
-  en el momento de su creación. Debe estar disponible en el checkout del siguiente
-  chat; un worktree nuevo no hereda archivos sin commit.
-- No se han ejecutado tests de la app por este cambio exclusivamente documental.
-  Antes de cualquier push o merge deben cumplirse los controles de AGENTS.md.
+Permitirá:
 
-## Mensaje para iniciar el siguiente chat
+- registrar sesiones de carrera;
+- guardar distancia;
+- guardar duración;
+- calcular ritmo medio;
+- consultar sesiones anteriores;
+- registrar marcas;
+- seguir objetivos de distancia o tiempo.
 
-> Lee AGENTS.md y PLAN_DESARROLLO.md. Vamos a trabajar únicamente en la etapa 1:
-> concretar el alcance de la primera versión del diario deportivo. Explícame las
-> decisiones paso a paso; todavía no implementes las siguientes etapas. Al terminar,
-> actualiza el plan con lo acordado y el punto de continuación.
+No se considera obligatorio implementar GPS en tiempo real para la primera versión.
+
+### Fútbol
+
+Permitirá:
+
+- registrar entrenamientos;
+- indicar duración;
+- clasificar el tipo de sesión;
+- registrar trabajo físico;
+- registrar trabajo técnico;
+- anotar sensaciones;
+- consultar evolución y número de sesiones.
+
+---
+
+## 4. Deportes futuros
+
+La arquitectura deberá permitir incorporar nuevos deportes posteriormente sin
+modificar el núcleo completo de la aplicación.
+
+Ejemplos:
+
+- ciclismo;
+- natación;
+- baloncesto;
+- tenis;
+- pádel;
+- senderismo;
+- deportes personalizados.
+
+Estos deportes quedan fuera del MVP.
+
+---
+
+## 5. Experiencia inicial
+
+Al abrir SWNL por primera vez el usuario seguirá este recorrido:
+
+1. Pantalla de bienvenida.
+2. Inicio de sesión o creación de cuenta.
+3. Introducción de datos personales.
+4. Selección de objetivo deportivo.
+5. Selección de deporte principal.
+6. Acceso al dashboard personalizado.
+
+Datos iniciales previstos:
+
+- nombre;
+- edad;
+- altura;
+- peso;
+- objetivo;
+- deporte principal.
+
+Los datos sensibles o relacionados con salud se limitarán a la información
+necesaria para las funciones de la aplicación.
+
+---
+
+## 6. Objetivos disponibles
+
+Inicialmente se contemplan:
+
+- ganar masa muscular;
+- perder grasa;
+- mejorar resistencia;
+- mejorar rendimiento deportivo;
+- mantenerse en forma.
+
+Cada deporte podrá utilizar estos objetivos de forma distinta.
+
+---
+
+## 7. Navegación principal
+
+Una vez completado el onboarding, la aplicación tendrá cinco áreas principales:
+
+- Inicio;
+- Entrenamiento;
+- Progreso;
+- Nutrición;
+- Perfil.
+
+El contenido de algunas áreas cambiará dependiendo del deporte seleccionado.
+
+---
+
+## 8. Dashboard personalizado
+
+### Gimnasio
+
+Podrá mostrar:
+
+- rutina prevista;
+- último entrenamiento;
+- sesiones semanales;
+- volumen de entrenamiento;
+- marcas personales.
+
+### Running
+
+Podrá mostrar:
+
+- kilómetros semanales;
+- número de sesiones;
+- tiempo total;
+- ritmo medio;
+- progreso hacia un objetivo.
+
+### Fútbol
+
+Podrá mostrar:
+
+- entrenamiento previsto;
+- sesiones realizadas;
+- minutos entrenados;
+- trabajo físico;
+- trabajo técnico;
+- rendimiento percibido.
+
+---
+
+## 9. Nutrición
+
+La primera versión incluirá seguimiento nutricional básico.
+
+Podrá permitir:
+
+- registrar comidas;
+- registrar calorías;
+- registrar proteínas;
+- registrar carbohidratos;
+- registrar grasas;
+- registrar consumo de agua.
+
+SWNL no se plantea como una aplicación médica ni realizará diagnósticos o
+prescripciones nutricionales.
+
+Funciones avanzadas como generación automática de dietas podrán estudiarse
+como ampliaciones futuras.
+
+---
+
+## 10. Progreso
+
+La sección de progreso mostrará información adaptada al deporte.
+
+Ejemplos:
+
+### Gimnasio
+
+- evolución de peso levantado;
+- volumen de entrenamiento;
+- marcas personales.
+
+### Running
+
+- evolución del ritmo;
+- mejores tiempos;
+- distancia semanal.
+
+### Fútbol
+
+- sesiones realizadas;
+- minutos entrenados;
+- evolución de valoraciones físicas y técnicas.
+
+También podrán registrarse medidas generales como peso corporal.
+
+---
+
+## 11. Arquitectura
+
+SWNL utilizará:
+
+**MVVM + Repository + arquitectura por capas.**
+
+Capas principales:
+
+### Presentation
+
+Contendrá:
+
+- pantallas Compose;
+- componentes visuales;
+- ViewModels;
+- estados de interfaz;
+- navegación.
+
+### Domain
+
+Contendrá:
+
+- modelos;
+- reglas de negocio;
+- lógica independiente de la interfaz.
+
+### Data
+
+Contendrá:
+
+- repositorios;
+- almacenamiento local;
+- servicios remotos;
+- autenticación.
+
+El objetivo es mantener separada la interfaz de usuario de la lógica y de las
+fuentes de datos.
+
+---
+
+## 12. Tecnología
+
+Tecnologías previstas:
+
+- Kotlin Multiplatform;
+- Compose Multiplatform;
+- ViewModel;
+- StateFlow;
+- Navigation Compose Multiplatform;
+- Room;
+- DataStore;
+- sistema de autenticación multiplataforma.
+
+La tecnología concreta de autenticación se decidirá antes de implementar dicha fase.
+
+---
+
+## 13. Persistencia
+
+Se utilizarán diferentes mecanismos según el tipo de información.
+
+### Room
+
+Para datos estructurados:
+
+- rutinas;
+- ejercicios;
+- entrenamientos;
+- series;
+- sesiones deportivas;
+- progresos;
+- registros nutricionales.
+
+### DataStore
+
+Para preferencias:
+
+- onboarding completado;
+- unidades;
+- configuración visual;
+- deporte seleccionado;
+- opciones de usuario.
+
+---
+
+## 14. Trabajo colaborativo
+
+Se utilizará Gitflow.
+
+Ramas principales:
+
+- `master`: versiones estables;
+- `develop`: integración del desarrollo;
+- `features/<nombre>`: nuevas funcionalidades;
+- `release/<version>`: preparación de versiones;
+- `hotfix/<nombre>`: correcciones urgentes.
+
+Cada funcionalidad deberá desarrollarse en una rama independiente.
+
+Ejemplos:
+
+- `features/auth`;
+- `features/onboarding`;
+- `features/gym-routines`;
+- `features/progress`;
+- `features/running`;
+- `features/football`.
+
+Las funcionalidades se integrarán mediante Pull Request.
+
+---
+
+## 15. MVP
+
+Para considerar que SWNL dispone de una primera versión funcional deberá existir
+como mínimo:
+
+1. navegación de la aplicación;
+2. registro e inicio de sesión;
+3. onboarding;
+4. perfil de usuario;
+5. selección de deporte;
+6. dashboard personalizado;
+7. módulo de gimnasio funcional;
+8. registro de entrenamientos;
+9. historial;
+10. progreso;
+11. soporte básico para running;
+12. soporte básico para fútbol;
+13. sección básica de nutrición.
+
+---
+
+## 16. Fuera del alcance inicial
+
+No son requisitos obligatorios del MVP:
+
+- GPS en directo;
+- mapas;
+- integración con smartwatch;
+- Google Health Connect;
+- Apple Health;
+- redes sociales;
+- chat;
+- inteligencia artificial;
+- entrenador virtual;
+- generación médica de dietas;
+- vídeos de ejercicios propios;
+- veinte deportes diferentes.
+
+Estas funciones podrán añadirse posteriormente si existe tiempo.
+
+---
+
+## 17. Fases de desarrollo
+
+| Fase | Objetivo |
+| --- | --- |
+| 0 | Redefinición del producto y organización |
+| 1 | Arquitectura y navegación base |
+| 2 | Sistema visual de SWNL |
+| 3 | Registro e inicio de sesión |
+| 4 | Onboarding y perfil deportivo |
+| 5 | Dashboard adaptable |
+| 6 | Persistencia con Room y DataStore |
+| 7 | Gimnasio: ejercicios y rutinas |
+| 8 | Gimnasio: ejecución de entrenamiento |
+| 9 | Historial y progreso |
+| 10 | Running |
+| 11 | Fútbol |
+| 12 | Nutrición |
+| 13 | Perfil, ajustes y ampliaciones |
+| 14 | Testing, accesibilidad y pulido |
+| 15 | Preparación de la defensa |
+
+---
+
+## 18. Filosofía de desarrollo
+
+El proyecto se desarrollará mediante incrementos pequeños.
+
+Cada fase deberá:
+
+1. tener un objetivo concreto;
+2. desarrollarse en una rama;
+3. compilar correctamente;
+4. mantener los tests existentes;
+5. añadir tests cuando proceda;
+6. revisarse antes de integrarse;
+7. terminar mediante Pull Request.
+
+No se avanzará implementando múltiples sistemas grandes simultáneamente.
+
+La prioridad será disponer siempre de una aplicación estable y defendible.
+
+---
+
+## 19. Próximo paso
+
+Tras aprobar esta redefinición se comenzará:
+
+**Fase 1 — Arquitectura y navegación base.**
+
+Se preparará la estructura inicial de Presentation, Domain y Data y se
+implementará la navegación principal de SWNL.
