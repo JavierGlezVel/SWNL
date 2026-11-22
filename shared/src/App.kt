@@ -1,7 +1,7 @@
 package com.app.swnl
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import com.app.swnl.core.designsystem.SwnlTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,7 +14,7 @@ import org.jetbrains.compose.reload.DevelopmentEntryPoint
 @DevelopmentEntryPoint
 fun App() {
 
-    MaterialTheme {
+    SwnlTheme {
 
         Surface(
             modifier = Modifier.fillMaxSize()

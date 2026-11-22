@@ -432,11 +432,24 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ---
 
-## 19. Próximo paso
+## 19. Estado y próximo paso
 
-Tras aprobar esta redefinición se comenzará:
+Revisado el 22 de noviembre de 2026.
 
-**Fase 1 — Arquitectura y navegación base.**
+- PR #5 integrada: redefinición del producto para gimnasio, running y fútbol.
+- PR #6 integrada: bienvenida y navegación base con cinco secciones provisionales.
+  La arquitectura MVVM + Repository está documentada; sus modelos, repositorios y
+  ViewModels se incorporarán con las funcionalidades, todavía no están implementados.
+- La antigua rama `features/definir-deportes` conserva el prototipo de deportes
+  personalizados, pero no está integrada en `develop` y no forma parte del MVP actual.
+- Fase 2 en curso en `features/tema-visual`: tema oscuro compartido, colores,
+  tipografía, formas, botón principal e iconos vectoriales aplicados a las pantallas
+  existentes. Se corrige también la selección de pestañas al volver atrás.
 
-Se preparará la estructura inicial de Presentation, Domain y Data y se
-implementará la navegación principal de SWNL.
+El siguiente paso es revisar este primer bloque visual con el usuario. Quedan
+pendientes los componentes de formularios antes de dar por terminado el sistema
+visual; los iconos de navegación ya están implementados. No se ha iniciado la autenticación.
+
+El bloque se publica mediante PR hacia `develop`, con las comprobaciones de
+AGENTS.md como requisito de integración. Consultar
+[el sistema visual](docs/diseno/sistema-visual.md) para el alcance y las comprobaciones.
