@@ -1,8 +1,9 @@
 # Autenticación: flujo y propuesta de proveedor
 
 Fecha: 22 de noviembre de 2026.
-Fase 3 del plan. Estado: propuesta para revisión, sin integración de servicio.
-El usuario no tiene un proveedor creado y ha pedido una recomendación.
+Fase 3 del plan. Supabase aceptado por el usuario; implementación local en curso.
+La propuesta original se conserva debajo como referencia del alcance.
+Consulta [la integración y sus pruebas](../desarrollo/supabase-local.md).
 
 ## Propuesta: Supabase Auth con correo y contraseña
 
@@ -138,5 +139,6 @@ identidad: el proveedor debe validar el código y el estado de la sesión.
 4. Integrar pantallas de acceso/registro y estados de confirmación.
 5. Completar recuperación por enlaces y cierre/restauración de sesión.
 
-La fase 3 no está terminada hasta completar todos los recorridos. Este documento
-no implementa autenticación, no añade SDKs y no crea recursos ni cuentas externas.
+La fase 3 no está terminada hasta validar todos los recorridos en ambas plataformas.
+La implementación añade supabase-kt y un servidor de desarrollo local; no crea
+cuentas ni recursos alojados en la nube. iOS queda pendiente de validación en macOS.

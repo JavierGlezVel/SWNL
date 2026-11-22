@@ -19,6 +19,7 @@ struct iosApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onOpenURL { url in ViewControllerKt.handleAuthUrl(url: url.absoluteString) }
         }
     }
 }

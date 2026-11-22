@@ -1,6 +1,8 @@
 package com.app.swnl
 
 import android.os.Bundle
+import android.content.Intent
+import com.app.swnl.core.auth.AuthLinks
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -15,10 +17,17 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) intent?.dataString?.let(AuthLinks::receive)
         setContent {
             App()
         }
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.dataString?.let(AuthLinks::receive)
+    }
+
 }
 
 @Preview

@@ -9,5 +9,6 @@ dependencies:
 settings:
   compose: enabled
   android:
+    minSdk: 26
     namespace: com.app.swnl
     applicationId: com.app.swnl

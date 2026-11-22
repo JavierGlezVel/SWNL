@@ -1,5 +1,6 @@
 """Regression smoke test against an installed Android app (requires ADB).
 
+Requires a real signed-in test account in the installed app.
 Usage: python3 scripts/check_navigation.py /path/to/adb emulator-5554
 """
 import re
@@ -48,9 +49,6 @@ def tap(tree, text):
 try:
     run("shell", "am", "force-stop", "com.app.swnl")
     run("shell", "am", "start", "-n", "com.app.swnl/.MainActivity")
-    tree = wait_for(lambda t: has_text(t, "Entrar en SWNL"))
-    assert selected(tree) == []
-    tap(tree, "Entrar en SWNL")
     tree = wait_for(lambda t: selected(t) == ["Inicio"])
     for title in ["Entrenar", "Progreso", "Nutrición", "Perfil"]:
         tap(tree, title)
@@ -62,10 +60,15 @@ try:
     run("shell", "input", "keyevent", "KEYCODE_BACK")
     tree = wait_for(lambda t: selected(t) == ["Inicio"])
     assert has_text(tree, "Aquí aparecerá tu resumen deportivo y el entrenamiento de hoy.")
+    tap(tree, "Perfil")
+    tree = wait_for(lambda t: selected(t) == ["Perfil"])
+    tap(tree, "Cerrar sesión")
+    tree = wait_for(lambda t: has_text(t, "Iniciar sesión"))
     run("shell", "input", "keyevent", "KEYCODE_BACK")
-    tree = wait_for(lambda t: has_text(t, "Entrar en SWNL"))
+    run("shell", "am", "start", "-n", "com.app.swnl/.MainActivity")
+    tree = wait_for(lambda t: has_text(t, "Iniciar sesión"))
     assert selected(tree) == []
     assert not has_text(tree, "Nutrición")
-    print("PASS: five tabs, repeated taps, Back to Home and welcome without bottom bar")
+    print("PASS: five tabs, repeated taps, Back to Home, sign-out and protected Back stack")
 finally:
     run("shell", "rm", "-f", "/sdcard/swnl-navigation.xml")
