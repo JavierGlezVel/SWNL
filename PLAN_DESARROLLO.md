@@ -439,24 +439,36 @@ Revisado el 22 de noviembre de 2026.
 - PR #5 integrada: redefinición del producto para gimnasio, running y fútbol.
 - PR #6 integrada: bienvenida y navegación base con cinco secciones provisionales.
   La arquitectura MVVM + Repository está documentada; sus modelos, repositorios y
-  ViewModels se incorporarán con las funcionalidades, todavía no están implementados.
+  ViewModels se incorporan con las funcionalidades; autenticación es la primera implementación.
 - La antigua rama `features/definir-deportes` conserva el prototipo de deportes
   personalizados, pero no está integrada en `develop` y no forma parte del MVP actual.
 - PR #7 integrada: tema oscuro compartido, colores,
   tipografía, formas, botón principal e iconos vectoriales aplicados a las pantallas
   existentes. Se corrige también la selección de pestañas al volver atrás.
 
-El siguiente bloque está desarrollado localmente en `features/componentes-formulario`:
-campos de texto y contraseña, ayuda y errores, botón secundario y estado de carga
-para el botón principal. Incluye una galería `@Preview` para el IDE, sin añadir
-rutas ni conectar autenticación. Pendiente de revisión del usuario antes del commit.
+- PR #8 integrada: componentes de formularios y estado de carga. Gitflow,
+  Android tests e iOS tests aprobados sobre `c692cd0`; merge `6eab65b`.
 
-No crear commits, publicar ni integrar este bloque hasta recibir orden explícita.
-La preferencia se recoge en AGENTS.md. El siguiente paso tras la revisión será
-concretar el flujo y el proveedor de autenticación, en un bloque independiente.
+Fase 3 en `features/flujo-autenticacion`: Supabase aceptado e integración local
+con Docker. La documentación inicial se guardó en `8bad560`, sin merge.
+El usuario ha autorizado el commit y la integración de la implementación en
+`develop` mediante PR, condicionada a las comprobaciones obligatorias.
 
-Se han borrado las ramas ya integradas de CI, plan, redefinición, arquitectura y
-tema visual. Se conserva `features/definir-deportes` porque no está integrada.
+Incluye contrato AuthRepository, ViewModel, validaciones, formularios de registro,
+confirmación, acceso, recuperación y cierre de sesión. La navegación deja de usar
+el acceso provisional y requiere una sesión real. La sesión usa Keystore en Android
+y Keychain en iOS; los enlaces se verifican contra Supabase.
 
-Consultar [el sistema visual](docs/diseno/sistema-visual.md) para el alcance y las
-comprobaciones. iOS requiere validación en macOS/CI antes de integrar.
+Validación local: 17 tests Android correctos, build correcto y recorrido real
+completo de autenticación/navegación aprobado en el emulador contra Supabase local.
+Consultar [la guía de ejecución y pruebas](docs/desarrollo/supabase-local.md).
+La validación local de iOS requiere macOS; los tests de ambas plataformas deben
+aprobarse en CI antes de integrar la PR. La prueba manual de enlaces y Keychain
+en iOS sigue pendiente. El siguiente bloque funcional, una vez validada
+e integrada la autenticación, será el onboarding y perfil deportivo (fase 4).
+
+Se han limpiado las ramas integradas de CI, plan, redefinición, arquitectura, tema
+visual y formularios. Se conserva `features/definir-deportes`, no integrada.
+
+La validación visual de accesibilidad (lectores y tamaños ampliados) sigue
+pendiente. Consultar [el sistema visual](docs/diseno/sistema-visual.md).

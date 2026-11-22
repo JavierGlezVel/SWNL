@@ -1,5 +1,13 @@
 package com.app.swnl.app
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.app.swnl.core.auth.*
+import com.app.swnl.feature.auth.*
+import com.app.swnl.core.designsystem.SwnlPrimaryButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -15,9 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.app.swnl.feature.main.MainSection
 import com.app.swnl.feature.main.MainSectionScreen
-import com.app.swnl.feature.welcome.WelcomeScreen
 
-private const val WELCOME = "welcome"
 private const val HOME = "home"
 
 private data class MainDestination(val route: String, val section: MainSection)
@@ -32,6 +38,21 @@ private val mainDestinations = listOf(
 
 @Composable
 fun AppNavigation() {
+    val storage = rememberSecureAuthStorage()
+    val repository = remember(storage) { SupabaseAuthRepository(storage) }
+    val model = viewModel { AuthViewModel(repository) }
+    val session by model.session.collectAsStateWithLifecycle()
+    val form by model.form.collectAsStateWithLifecycle()
+    if (session !is AuthSession.SignedIn) {
+        AuthScreen(form, session, model)
+    } else {
+        AuthenticatedNavigation(session as AuthSession.SignedIn, form, model)
+    }
+}
+
+// Removing this composition on sign-out also removes its entire navigation stack.
+@Composable
+private fun AuthenticatedNavigation(session: AuthSession.SignedIn, form: AuthFormState, model: AuthViewModel) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -69,17 +90,20 @@ fun AppNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = WELCOME,
+            startDestination = HOME,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(WELCOME) {
-                WelcomeScreen(onContinueClick = {
-                    navController.navigate(HOME) { launchSingleTop = true }
-                })
-            }
             mainDestinations.forEach { destination ->
                 composable(destination.route) {
-                    MainSectionScreen(section = destination.section)
+                    if (destination.section == MainSection.PROFILE) {
+                        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text("Perfil", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
+                            Text(session.email)
+                            Text("Tu perfil deportivo se configurará en el próximo bloque.")
+                            SwnlPrimaryButton("Cerrar sesión", model::signOut, isLoading = form.busy)
+                            form.message?.let { Text(it) }
+                        }
+                    } else MainSectionScreen(section = destination.section)
                 }
             }
         }

@@ -63,8 +63,9 @@ ni simulan autenticación. El botón de bienvenida conserva el acceso existente.
 
 ## Segundo incremento: componentes de formularios
 
-Rama `features/componentes-formulario`. Cambios locales, pendientes de revisión
-explícita del usuario antes de crear commits, publicar o integrar.
+Bloque integrado mediante PR #8 (commit `c692cd0`, merge `6eab65b`) tras orden
+explícita del usuario. Gitflow, Android tests e iOS tests aprobados en CI
+(ejecución 45055863986). La rama de trabajo terminada se ha limpiado.
 
 - `SwnlTextField`: valor controlado por quien lo utiliza, etiqueta permanente,
   placeholder opcional, ayuda, error y estado deshabilitado. El error sustituye
@@ -85,8 +86,8 @@ reglas de contraseña, las peticiones y los estados del formulario completo se
 implementarán con la funcionalidad y su ViewModel; no se duplican aquí.
 
 Validación: `./kotlin test -p android` termina con código 0 y los 3 tests existentes
-aprobados. Estos tests no comprueban las interacciones de los formularios. iOS queda
-pendiente de macOS/CI. No se han añadido dependencias.
+aprobados. Estos tests no comprueban las interacciones de los formularios. La suite
+iOS pasó posteriormente en CI. No se han añadido dependencias.
 
 Comprobaciones adicionales del segundo incremento:
 
@@ -99,4 +100,4 @@ Comprobaciones adicionales del segundo incremento:
 - Se mejoró después el contraste del texto/indicador en carga y se repitieron los
   tests y la compilación. Este ajuste de color no tiene una nueva captura visual.
 - App.kt restaurado sin cambios; la galería no se incorpora a la navegación.
-- iOS y comprobación con lectores de pantalla/tamaños ampliados siguen pendientes.
+- iOS aprobado en CI; comprobación con lectores de pantalla/tamaños ampliados pendiente.
