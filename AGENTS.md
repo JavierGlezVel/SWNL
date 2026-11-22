@@ -77,6 +77,17 @@ de la tarea; respetar siempre las comprobaciones obligatorias de GitHub.
 No hacer force-push ni reescribir el historial remoto sin autorización explícita.
 No borrar ramas con trabajo pendiente de integrar o publicar.
 
+## Revisión del usuario antes de publicar cambios
+
+- Desarrollar y validar cada bloque en su rama de trabajo, dejando los cambios sin
+  commit para que el usuario pueda revisarlos.
+- No crear commits, publicar cambios ni abrir o integrar PRs del bloque hasta que
+  el usuario dé una orden explícita. «Continúa» autoriza seguir desarrollando, no
+  sustituye esa orden de commit.
+- Se pueden borrar ramas de funcionalidades ya integradas y sin trabajo pendiente.
+  Conservar siempre las ramas activas o con commits sin integrar; esta autorización
+  no incluye eliminar ramas de producción, integración, releases o hotfixes.
+
 ## Tests antes del push y del merge
 
 **Antes del push deben pasar todos los tests ejecutables en el entorno local.

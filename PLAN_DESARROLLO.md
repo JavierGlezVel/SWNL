@@ -442,14 +442,21 @@ Revisado el 22 de noviembre de 2026.
   ViewModels se incorporarán con las funcionalidades, todavía no están implementados.
 - La antigua rama `features/definir-deportes` conserva el prototipo de deportes
   personalizados, pero no está integrada en `develop` y no forma parte del MVP actual.
-- Fase 2 en curso en `features/tema-visual`: tema oscuro compartido, colores,
+- PR #7 integrada: tema oscuro compartido, colores,
   tipografía, formas, botón principal e iconos vectoriales aplicados a las pantallas
   existentes. Se corrige también la selección de pestañas al volver atrás.
 
-El siguiente paso es revisar este primer bloque visual con el usuario. Quedan
-pendientes los componentes de formularios antes de dar por terminado el sistema
-visual; los iconos de navegación ya están implementados. No se ha iniciado la autenticación.
+El siguiente bloque está desarrollado localmente en `features/componentes-formulario`:
+campos de texto y contraseña, ayuda y errores, botón secundario y estado de carga
+para el botón principal. Incluye una galería `@Preview` para el IDE, sin añadir
+rutas ni conectar autenticación. Pendiente de revisión del usuario antes del commit.
 
-El bloque se publica mediante PR hacia `develop`, con las comprobaciones de
-AGENTS.md como requisito de integración. Consultar
-[el sistema visual](docs/diseno/sistema-visual.md) para el alcance y las comprobaciones.
+No crear commits, publicar ni integrar este bloque hasta recibir orden explícita.
+La preferencia se recoge en AGENTS.md. El siguiente paso tras la revisión será
+concretar el flujo y el proveedor de autenticación, en un bloque independiente.
+
+Se han borrado las ramas ya integradas de CI, plan, redefinición, arquitectura y
+tema visual. Se conserva `features/definir-deportes` porque no está integrada.
+
+Consultar [el sistema visual](docs/diseno/sistema-visual.md) para el alcance y las
+comprobaciones. iOS requiere validación en macOS/CI antes de integrar.
