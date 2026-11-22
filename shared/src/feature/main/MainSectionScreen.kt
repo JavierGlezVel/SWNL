@@ -6,49 +6,53 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.app.swnl.core.designsystem.SwnlIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 enum class MainSection(
     val title: String,
-    val symbol: String,
+    val icon: ImageVector,
     val description: String
 ) {
 
     HOME(
         title = "Inicio",
-        symbol = "⌂",
+        icon = SwnlIcons.Home,
         description = "Aquí aparecerá tu resumen deportivo y el entrenamiento de hoy."
     ),
 
     TRAINING(
         title = "Entrenar",
-        symbol = "▶",
+        icon = SwnlIcons.Training,
         description = "Aquí estarán tus rutinas y sesiones deportivas."
     ),
 
     PROGRESS(
         title = "Progreso",
-        symbol = "↗",
+        icon = SwnlIcons.Progress,
         description = "Aquí podrás consultar estadísticas, evolución y marcas personales."
     ),
 
     NUTRITION(
         title = "Nutrición",
-        symbol = "●",
+        icon = SwnlIcons.Nutrition,
         description = "Aquí podrás registrar y consultar tu seguimiento nutricional."
     ),
 
     PROFILE(
         title = "Perfil",
-        symbol = "☺",
+        icon = SwnlIcons.Profile,
         description = "Aquí estarán tus datos, objetivos, deporte y configuración."
     )
 }
@@ -61,17 +65,19 @@ fun MainSectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(28.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
 
         verticalArrangement = Arrangement.Center,
 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Text(
-            text = section.symbol,
-            fontSize = 46.sp,
-            color = MaterialTheme.colorScheme.primary
+        Icon(
+            imageVector = section.icon,
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Spacer(
@@ -80,8 +86,7 @@ fun MainSectionScreen(
 
         Text(
             text = section.title,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.ExtraBold
+            style = MaterialTheme.typography.headlineLarge
         )
 
         Spacer(
@@ -91,8 +96,7 @@ fun MainSectionScreen(
         Text(
             text = section.description,
             textAlign = TextAlign.Center,
-            fontSize = 16.sp,
-            lineHeight = 23.sp,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
