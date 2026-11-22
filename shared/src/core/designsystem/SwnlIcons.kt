@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 
 // Local vectors keep the same shape on Android and iOS without depending on a font.
 object SwnlIcons {
+    val ShowPassword = outline("Mostrar contraseña", "M2,12 Q12,-2 22,12 Q12,26 2,12 Z M15,12 A3,3 0,1 1,9 12 A3,3 0,1 1,15 12")
+    val HidePassword = outline("Ocultar contraseña", "M3,3 L21,21 M2,12 Q4,8 7,6 M10,5 Q17,4 22,12 Q20,16 17,18 M14,19 Q7,20 2,12 M10,10 A3,3 0,0 0,14 14")
     val Home = outline("Inicio", "M3,10 L12,3 L21,10 M5,9 L5,21 L10,21 L10,14 L14,14 L14,21 L19,21 L19,9")
     val Training = outline("Entrenar", "M3,9 L3,15 M6,6 L6,18 M6,12 L18,12 M18,6 L18,18 M21,9 L21,15")
     val Progress = outline("Progreso", "M4,4 L4,20 L21,20 M8,15 L12,11 L15,13 L21,6 M16,6 L21,6 L21,11")

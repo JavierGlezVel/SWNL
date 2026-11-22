@@ -59,3 +59,44 @@ ni simulan autenticación. El botón de bienvenida conserva el acceso existente.
 - Regresión Android reproducible con `python3 scripts/check_navigation.py RUTA_ADB
   SERIAL`: cinco pestañas, selección, pulsaciones repetidas y Atrás. Requiere
   el APK instalado y un dispositivo/emulador dedicado; reinicia la app sin borrar datos.
+
+
+## Segundo incremento: componentes de formularios
+
+Rama `features/componentes-formulario`. Cambios locales, pendientes de revisión
+explícita del usuario antes de crear commits, publicar o integrar.
+
+- `SwnlTextField`: valor controlado por quien lo utiliza, etiqueta permanente,
+  placeholder opcional, ayuda, error y estado deshabilitado. El error sustituye
+  visualmente a la ayuda. Permite configurar teclado y acciones de IME.
+- `SwnlPasswordField`: contraseña oculta inicialmente, control Mostrar/Ocultar
+  con etiqueta accesible, teclado de contraseña y autocorrección desactivada.
+  No guarda la contraseña ni su visibilidad en almacenamiento persistente.
+- `SwnlPrimaryButton`: estado de carga con indicador y texto, deshabilitado durante
+  la operación para evitar pulsaciones repetidas. Mantiene el comportamiento
+  anterior cuando no está cargando.
+- `SwnlSecondaryButton`: acción secundaria con borde, misma altura mínima y forma.
+- `SwnlFormPreview`: galería interactiva para el IDE con campos normales, ayuda,
+  error, contraseña y controles deshabilitados/cargando. Abrir su función @Preview
+  desde el editor; no forma parte de las rutas de la app ni simula un login real.
+
+Los componentes presentan el estado que reciben. La validación del correo, las
+reglas de contraseña, las peticiones y los estados del formulario completo se
+implementarán con la funcionalidad y su ViewModel; no se duplican aquí.
+
+Validación: `./kotlin test -p android` termina con código 0 y los 3 tests existentes
+aprobados. Estos tests no comprueban las interacciones de los formularios. iOS queda
+pendiente de macOS/CI. No se han añadido dependencias.
+
+Comprobaciones adicionales del segundo incremento:
+
+- `./kotlin build -p android`: correcto con la entrada normal de la app.
+- Vista previa instalada temporalmente en el emulador y revisada visualmente:
+  ayuda, error, campos, botón normal, deshabilitado, carga y secundario.
+- Comprobación mediante ADB de una contraseña ficticia: texto visible al mostrar,
+  enmascarado al ocultar y etiqueta accesible del control actualizada. El campo
+  deshabilitado y el botón en carga exponen estado deshabilitado.
+- Se mejoró después el contraste del texto/indicador en carga y se repitieron los
+  tests y la compilación. Este ajuste de color no tiene una nueva captura visual.
+- App.kt restaurado sin cambios; la galería no se incorpora a la navegación.
+- iOS y comprobación con lectores de pantalla/tamaños ampliados siguen pendientes.
