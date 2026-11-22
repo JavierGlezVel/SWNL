@@ -446,17 +446,26 @@ Revisado el 22 de noviembre de 2026.
   tipografía, formas, botón principal e iconos vectoriales aplicados a las pantallas
   existentes. Se corrige también la selección de pestañas al volver atrás.
 
-El siguiente bloque está desarrollado localmente en `features/componentes-formulario`:
-campos de texto y contraseña, ayuda y errores, botón secundario y estado de carga
-para el botón principal. Incluye una galería `@Preview` para el IDE, sin añadir
-rutas ni conectar autenticación. Pendiente de revisión del usuario antes del commit.
+- PR #8 integrada: componentes de formularios y estado de carga. Gitflow,
+  Android tests e iOS tests aprobados sobre `c692cd0`; merge `6eab65b`.
 
-No crear commits, publicar ni integrar este bloque hasta recibir orden explícita.
-La preferencia se recoge en AGENTS.md. El siguiente paso tras la revisión será
-concretar el flujo y el proveedor de autenticación, en un bloque independiente.
+Fase 3 iniciada en `features/flujo-autenticacion` con la
+[propuesta de flujo y proveedor](docs/alcance/autenticacion.md). El usuario no tiene
+proveedor creado y ha pedido una recomendación: se propone Supabase Auth con
+correo y contraseña, pendiente de revisión. No se han añadido SDKs, creado
+recursos externos ni implementado autenticación.
 
-Se han borrado las ramas ya integradas de CI, plan, redefinición, arquitectura y
-tema visual. Se conserva `features/definir-deportes` porque no está integrada.
+El documento define registro, confirmación, acceso, restauración, recuperación y
+cierre de sesión, criterios de aceptación e incrementos de implementación.
+Próximo paso: revisar la propuesta y elegir proveedor; después implementar el
+contrato de autenticación y las validaciones con tests compartidos.
 
-Consultar [el sistema visual](docs/diseno/sistema-visual.md) para el alcance y las
-comprobaciones. iOS requiere validación en macOS/CI antes de integrar.
+Este nuevo bloque queda local y sin commit. La orden de commit/merge recibida se
+aplicó al bloque anterior de formularios; se requiere una nueva orden para publicar
+el trabajo de autenticación, según AGENTS.md.
+
+Se han limpiado las ramas integradas de CI, plan, redefinición, arquitectura, tema
+visual y formularios. Se conserva `features/definir-deportes`, no integrada.
+
+La validación visual de accesibilidad (lectores y tamaños ampliados) sigue
+pendiente. Consultar [el sistema visual](docs/diseno/sistema-visual.md).
