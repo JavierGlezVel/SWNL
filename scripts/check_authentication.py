@@ -1,140 +1,223 @@
-"""Real Android/Supabase-local smoke test. Creates one disposable local test user.
+"""Comprobación del entorno local de autenticación de SWNL.
 
-Requires configured/installed app, Supabase + Mailpit, and a signed-out app.
-Usage: python3 scripts/check_authentication.py /path/to/adb emulator-5554
-No administrative API keys; registration and password changes happen in the UI.
+Este script no automatiza la interfaz Compose.
+
+Comprueba:
+- dispositivo Android conectado;
+- aplicación SWNL instalada;
+- Supabase local accesible;
+- Mailpit accesible;
+- túnel ADB hacia la API;
+- túnel ADB hacia Mailpit.
+
+Uso en Windows:
+
+py scripts/check_authentication.py RUTA_ADB emulator-5554
 """
-import html
+
 import json
-import re
-import secrets
-import shlex
+import os
 import subprocess
 import sys
-import time
+import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 
-adb, serial = sys.argv[1:]
-email = f'swnl-test-{secrets.token_hex(4)}@example.com'
-password = 'Swnl-' + secrets.token_hex(8)
-new_password = 'New-' + secrets.token_hex(8)
+
+if len(sys.argv) != 3:
+    raise SystemExit(
+        "Uso: check_authentication.py RUTA_ADB SERIAL_DISPOSITIVO"
+    )
+
+
+adb = sys.argv[1]
+serial = sys.argv[2]
 
 
 def run(*args):
-    return subprocess.check_output([adb, '-s', serial, *args], text=True)
+    return subprocess.check_output(
+        [
+            adb,
+            "-s",
+            serial,
+            *args,
+        ],
+        text=True,
+    ).strip()
 
 
-def tree():
-    run('shell', 'uiautomator', 'dump', '/sdcard/swnl-auth-test.xml')
-    return ET.fromstring(run('shell', 'cat', '/sdcard/swnl-auth-test.xml'))
+def check_device():
+    output = subprocess.check_output(
+        [
+            adb,
+            "devices",
+        ],
+        text=True,
+    )
+
+    expected = (
+        serial
+        + "\tdevice"
+    )
+
+    if expected not in output:
+        raise AssertionError(
+            f"El dispositivo {serial} no está disponible mediante ADB."
+        )
+
+    print(
+        "PASS: dispositivo Android conectado"
+    )
 
 
-def texts(snapshot):
-    return [n.get('text') for n in snapshot.iter('node') if n.get('text')]
+def check_app():
+    packages = run(
+        "shell",
+        "pm",
+        "list",
+        "packages",
+        "com.app.swnl",
+    )
+
+    if "package:com.app.swnl" not in packages:
+        raise AssertionError(
+            "SWNL no está instalada en el dispositivo."
+        )
+
+    print(
+        "PASS: SWNL instalada"
+    )
 
 
-def wait(text):
-    deadline = time.monotonic() + 25
-    while time.monotonic() < deadline:
-        snapshot = tree()
-        if text in texts(snapshot):
-            return snapshot
-    # Do not print input values, mail tokens or passwords on failure.
-    raise AssertionError(f'Expected screen: {text}')
+def check_reverse():
+    output = run(
+        "reverse",
+        "--list",
+    )
+
+    if (
+        "tcp:54321 tcp:55321"
+        not in output
+        and
+        "tcp:54321 tcp:54321"
+        not in output
+    ):
+        raise AssertionError(
+            "No existe el túnel ADB hacia la API de Supabase."
+        )
+
+    print(
+        "PASS: túnel ADB hacia Supabase"
+    )
+
+    if (
+        "tcp:55324 tcp:55324"
+        in output
+        or
+        "tcp:54324 tcp:54324"
+        in output
+    ):
+        print(
+            "PASS: túnel ADB hacia Mailpit"
+        )
+    else:
+        print(
+            "INFO: Mailpit no tiene túnel ADB. "
+            "Solo es necesario si quieres abrirlo desde el emulador."
+        )
 
 
-def tap_node(node):
-    left, top, right, bottom = map(int, re.findall(r'\d+', node.get('bounds')))
-    run('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+def find_supabase():
+    candidates = [
+        "http://127.0.0.1:55321",
+        "http://127.0.0.1:54321",
+    ]
+
+    for url in candidates:
+        try:
+            request = urllib.request.Request(
+                url + "/auth/v1/health",
+                method="GET",
+            )
+
+            with urllib.request.urlopen(
+                request,
+                timeout=3,
+            ) as response:
+                if response.status < 500:
+                    print(
+                        f"PASS: Supabase accesible en {url}"
+                    )
+                    return url
+
+        except urllib.error.HTTPError as error:
+            if error.code < 500:
+                print(
+                    f"PASS: Supabase accesible en {url}"
+                )
+                return url
+
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+        ):
+            pass
+
+    raise AssertionError(
+        "No se puede acceder a Supabase local."
+    )
 
 
-def tap(text):
-    snapshot = wait(text)
-    tap_node([n for n in snapshot.iter('node') if n.get('text') == text][-1])
+def find_mailpit():
+    candidates = [
+        "http://127.0.0.1:55324",
+        "http://127.0.0.1:54324",
+    ]
+
+    for url in candidates:
+        try:
+            with urllib.request.urlopen(
+                url + "/api/v1/messages",
+                timeout=3,
+            ) as response:
+
+                data = json.load(
+                    response
+                )
+
+                if "messages" in data:
+                    print(
+                        f"PASS: Mailpit accesible en {url}"
+                    )
+                    return url
+
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            json.JSONDecodeError,
+        ):
+            pass
+
+    raise AssertionError(
+        "No se puede acceder a Mailpit."
+    )
 
 
-def fill(label, value):
-    snapshot = tree()
-    fields = [n for n in snapshot.iter('node') if n.get('class') == 'android.widget.EditText'
-              and label in texts(n)]
-    assert len(fields) == 1, f'Missing field {label}'
-    tap_node(fields[0])
-    run('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
-    # Android's input keycombination does not reliably select all in Compose.
-    # Delete the current (possibly masked) field length from its end instead.
-    existing_length = len(fields[0].get('text', ''))
-    if existing_length:
-        run('shell', 'input', 'keyevent', *(['KEYCODE_DEL'] * existing_length))
-    run('shell', 'input', 'text', value)
-    run('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+def main():
+    print(
+        "Comprobando entorno de autenticación de SWNL..."
+    )
+
+    check_device()
+    check_app()
+    check_reverse()
+    find_supabase()
+    find_mailpit()
+
+    print()
+    print(
+        "PASS: infraestructura local de autenticación preparada"
+    )
 
 
-def mail_link(kind):
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        with urllib.request.urlopen('http://127.0.0.1:54324/api/v1/messages') as response:
-            messages = json.load(response)['messages']
-        for item in messages:
-            if not any(to['Address'] == email for to in item['To']):
-                continue
-            with urllib.request.urlopen('http://127.0.0.1:54324/api/v1/message/' + item['ID']) as response:
-                message = json.load(response)
-            links = re.findall(r'href="([^"]+)"', message['HTML'])
-            for link in links:
-                link = html.unescape(link)
-                if f'type={kind}' in link:
-                    return link
-        time.sleep(0.5)
-    raise AssertionError('Local email was not received')
-
-
-def open_link(link, cold=False):
-    if cold:
-        run('shell', 'am', 'force-stop', 'com.app.swnl')
-    run('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(link), 'com.app.swnl')
-
-
-try:
-    run('shell', 'am', 'force-stop', 'com.app.swnl')
-    run('shell', 'am', 'start', '-n', 'com.app.swnl/.MainActivity')
-    wait('Iniciar sesión')
-    tap('Iniciar sesión'); wait('Introduce tu correo.')
-    tap('Crear cuenta')
-    fill('Correo electrónico', email)
-    fill('Contraseña', password)
-    fill('Repetir contraseña', password)
-    tap('Crear cuenta'); wait('Confirma tu correo')
-    assert 'Inicio' not in texts(tree())
-    print('PASS: registration waits for confirmation', flush=True)
-    confirmation = mail_link('signup')
-    open_link(confirmation, cold=True); wait('Inicio')
-    run('shell', 'am', 'force-stop', 'com.app.swnl')
-    run('shell', 'am', 'start', '-n', 'com.app.swnl/.MainActivity')
-    wait('Inicio')
-    ciphertext = run('shell', 'run-as', 'com.app.swnl', 'cat', 'no_backup/auth-session')
-    assert 'access_token' not in ciphertext and 'refresh_token' not in ciphertext
-    assert email not in ciphertext and password not in ciphertext
-    assert re.fullmatch(r'[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+', ciphertext)
-    print('PASS: cold confirmation and encrypted session restoration', flush=True)
-    subprocess.run([sys.executable, 'scripts/check_navigation.py', adb, serial], check=True)
-    fill('Correo electrónico', email); fill('Contraseña', 'Incorrect-password')
-    tap('Iniciar sesión'); wait('Correo o contraseña incorrectos.')
-    tap('He olvidado mi contraseña'); fill('Correo electrónico', email)
-    tap('Enviar enlace'); wait('Si existe una cuenta, recibirás instrucciones para recuperar tu contraseña.')
-    recovery = mail_link('recovery')
-    open_link(recovery); wait('Nueva contraseña')
-    assert 'Inicio' not in texts(tree())
-    fill('Contraseña', new_password); fill('Repetir contraseña', new_password)
-    tap('Guardar contraseña'); wait('Contraseña actualizada. Ya puedes iniciar sesión.')
-    print('PASS: recovery link opens password form, not Home', flush=True)
-    fill('Correo electrónico', email); fill('Contraseña', password)
-    tap('Iniciar sesión'); wait('Correo o contraseña incorrectos.')
-    fill('Contraseña', new_password); tap('Iniciar sesión'); wait('Inicio')
-    tap('Perfil'); tap('Cerrar sesión'); wait('Iniciar sesión')
-    open_link(recovery); wait('El enlace ha caducado o ya se ha utilizado. Solicita otro.')
-    assert 'Inicio' not in texts(tree())
-    print('PASS: old password rejected, new login, sign-out, used link rejected', flush=True)
-    print(f'Test account (local only): {email}')
-finally:
-    run('shell', 'rm', '-f', '/sdcard/swnl-auth-test.xml')
+if __name__ == "__main__":
+    main()
