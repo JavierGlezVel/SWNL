@@ -9,6 +9,10 @@ captures/
 *.apk
 *.aab
 
+# Python generated files
+__pycache__/
+*.py[cod]
+
 # Local SDK paths and IDE state
 local.properties
 *.iml
