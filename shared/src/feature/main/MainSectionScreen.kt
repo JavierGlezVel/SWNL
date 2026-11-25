@@ -1,14 +1,7 @@
 package com.app.swnl.feature.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -19,10 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.app.swnl.core.components.SwnlInfoCard
-import com.app.swnl.core.design.SwnlBackground
-import com.app.swnl.core.design.SwnlBlue
-import com.app.swnl.core.design.SwnlGreen
-import com.app.swnl.core.design.SwnlOrange
+import com.app.swnl.core.design.*
+import com.app.swnl.domain.model.UserProfile
 
 enum class MainSection(
     val title: String,
@@ -35,14 +26,14 @@ enum class MainSection(
         title = "Inicio",
         symbol = "⌂",
         eyebrow = "TU DÍA",
-        description = "Tu resumen deportivo aparecerá aquí cuando completes el onboarding."
+        description = "Tu espacio deportivo empieza aquí."
     ),
 
     TRAINING(
         title = "Entrenar",
         symbol = "▶",
         eyebrow = "ENTRENAMIENTO",
-        description = "Aquí podrás crear y realizar entrenamientos adaptados a tu deporte."
+        description = "Crea y realiza entrenamientos adaptados a tu deporte."
     ),
 
     PROGRESS(
@@ -63,24 +54,21 @@ enum class MainSection(
         title = "Perfil",
         symbol = "☺",
         eyebrow = "TU CUENTA",
-        description = "Tus datos, objetivos, deporte principal y configuración estarán aquí."
+        description = "Tus datos y objetivos deportivos."
     )
 }
 
 @Composable
 fun MainSectionScreen(
-    section: MainSection
+    section: MainSection,
+    profile: UserProfile
 ) {
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                SwnlBackground
-            )
-            .verticalScroll(
-                rememberScrollState()
-            )
+            .background(SwnlBackground)
+            .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = 22.dp,
                 vertical = 26.dp
@@ -88,178 +76,80 @@ fun MainSectionScreen(
     ) {
 
         Text(
-            text =
-                "SWNL",
-
-            color =
-                SwnlGreen,
-
-            style =
-                MaterialTheme
-                    .typography
-                    .labelLarge,
-
-            fontWeight =
-                FontWeight.Black
+            text = "SWNL",
+            color = SwnlGreen,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Black
         )
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    28.dp
-                )
-        )
+        Spacer(Modifier.height(28.dp))
 
         Text(
-            text =
-                section.eyebrow,
-
-            style =
-                MaterialTheme
-                    .typography
-                    .labelLarge,
-
-            color =
-                sectionAccent(
-                    section
-                )
+            text = section.eyebrow,
+            style = MaterialTheme.typography.labelLarge,
+            color = sectionAccent(section)
         )
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    6.dp
-                )
-        )
+        Spacer(Modifier.height(6.dp))
 
         Text(
-            text =
-                section.title,
-
-            style =
-                MaterialTheme
-                    .typography
-                    .headlineLarge,
-
-            color =
-                MaterialTheme
-                    .colorScheme
-                    .onBackground
+            text = section.title,
+            style = MaterialTheme.typography.headlineLarge,
+            color = SwnlTextPrimary
         )
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    10.dp
-                )
-        )
+        Spacer(Modifier.height(10.dp))
 
         Text(
-            text =
-                section.description,
+            text = if (section == MainSection.HOME) {
 
-            style =
-                MaterialTheme
-                    .typography
-                    .bodyLarge,
+                "Hola, ${profile.name}. ¿Preparado para seguir progresando?"
 
-            color =
-                MaterialTheme
-                    .colorScheme
-                    .onSurfaceVariant
+            } else {
+
+                section.description
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = SwnlTextSecondary
         )
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    30.dp
-                )
-        )
+        Spacer(Modifier.height(26.dp))
 
-        SectionPreview(
-            section =
-                section
-        )
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    20.dp
-                )
-        )
-
-        Text(
-            text =
-                "VISTA PREVIA",
-
-            style =
-                MaterialTheme
-                    .typography
-                    .labelLarge,
-
-            color =
-                MaterialTheme
-                    .colorScheme
-                    .onSurfaceVariant
-        )
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    12.dp
-                )
-        )
-
-        Row(
-            modifier =
-                Modifier.fillMaxWidth(),
-
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    12.dp
-                )
-        ) {
+        if (section == MainSection.HOME) {
 
             SwnlInfoCard(
-                title =
-                    "Semana",
-
-                value =
-                    "0",
-
-                subtitle =
-                    "Sesiones registradas",
-
-                modifier =
-                    Modifier.weight(
-                        1f
-                    ),
-
-                accentColor =
-                    sectionAccent(
-                        section
-                    )
+                title = "Tu deporte",
+                value = profile.sport.title,
+                subtitle = profile.sport.description
             )
 
+            Spacer(Modifier.height(14.dp))
+
             SwnlInfoCard(
-                title =
-                    "Objetivo",
+                title = "Tu objetivo",
+                value = profile.goal.title,
+                subtitle = profile.goal.description
+            )
 
-                value =
-                    "—",
+            Spacer(Modifier.height(14.dp))
 
-                subtitle =
-                    "Pendiente de configurar",
+            SwnlInfoCard(
+                title = "Esta semana",
+                value = "0 sesiones",
+                subtitle = "Todavía no tienes entrenamientos registrados."
+            )
 
-                modifier =
-                    Modifier.weight(
-                        1f
-                    ),
+        } else {
 
-                accentColor =
-                    sectionAccent(
-                        section
-                    )
+            SectionPreview(section)
+
+            Spacer(Modifier.height(20.dp))
+
+            SwnlInfoCard(
+                title = "Deporte seleccionado",
+                value = profile.sport.title,
+                subtitle = "Tu experiencia se adaptará a esta disciplina.",
+                accentColor = sectionAccent(section)
             )
         }
     }
@@ -272,79 +162,43 @@ private fun SectionPreview(
 
     when (section) {
 
-        MainSection.HOME -> {
-
-            SwnlInfoCard(
-                title =
-                    "Tu próximo paso",
-
-                value =
-                    "Configura tu perfil",
-
-                subtitle =
-                    "Después del onboarding, esta pantalla se adaptará a tu deporte."
-            )
-        }
+        MainSection.HOME -> Unit
 
         MainSection.TRAINING -> {
 
             SwnlInfoCard(
-                title =
-                    "Entrenamiento",
-
-                value =
-                    "Sin sesiones todavía",
-
-                subtitle =
-                    "Tus rutinas y entrenamientos aparecerán aquí cuando empecemos el módulo deportivo."
+                title = "Entrenamiento",
+                value = "Sin sesiones todavía",
+                subtitle = "Tus rutinas y entrenamientos aparecerán aquí."
             )
         }
 
         MainSection.PROGRESS -> {
 
             SwnlInfoCard(
-                title =
-                    "Progreso",
-
-                value =
-                    "Empieza a registrar",
-
-                subtitle =
-                    "Necesitamos entrenamientos guardados antes de poder mostrar estadísticas.",
-
-                accentColor =
-                    SwnlBlue
+                title = "Progreso",
+                value = "Empieza a registrar",
+                subtitle = "Registra entrenamientos para consultar tu evolución.",
+                accentColor = SwnlBlue
             )
         }
 
         MainSection.NUTRITION -> {
 
             SwnlInfoCard(
-                title =
-                    "Nutrición",
-
-                value =
-                    "Objetivo pendiente",
-
-                subtitle =
-                    "Calorías, macronutrientes y agua aparecerán aquí.",
-
-                accentColor =
-                    SwnlOrange
+                title = "Nutrición",
+                value = "Sin registros",
+                subtitle = "Aquí podrás registrar calorías, macronutrientes y agua.",
+                accentColor = SwnlOrange
             )
         }
 
         MainSection.PROFILE -> {
 
             SwnlInfoCard(
-                title =
-                    "Perfil deportivo",
-
-                value =
-                    "Sin configurar",
-
-                subtitle =
-                    "En el onboarding elegirás tus datos, objetivo y deporte principal."
+                title = "Perfil deportivo",
+                value = "Configurado",
+                subtitle = "Consulta tus datos desde tu perfil."
             )
         }
     }
@@ -356,13 +210,10 @@ private fun sectionAccent(
 
     return when (section) {
 
-        MainSection.PROGRESS ->
-            SwnlBlue
+        MainSection.PROGRESS -> SwnlBlue
 
-        MainSection.NUTRITION ->
-            SwnlOrange
+        MainSection.NUTRITION -> SwnlOrange
 
-        else ->
-            SwnlGreen
+        else -> SwnlGreen
     }
 }
