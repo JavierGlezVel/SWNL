@@ -1,76 +1,50 @@
-"""Comprobación del entorno local de autenticación de SWNL.
-
-Este script no automatiza la interfaz Compose.
-
-Comprueba:
-- dispositivo Android conectado;
-- aplicación SWNL instalada;
-- Supabase local accesible;
-- Mailpit accesible;
-- túnel ADB hacia la API;
-- túnel ADB hacia Mailpit.
-
-Uso en Windows:
-
-py scripts/check_authentication.py RUTA_ADB emulator-5554
-"""
+"""Comprobacion del entorno local de autenticacion de SWNL."""
 
 import json
-import os
+from pathlib import Path
+import re
 import subprocess
 import sys
-import urllib.error
 import urllib.request
 
 
-if len(sys.argv) != 3:
-    raise SystemExit(
-        "Uso: check_authentication.py RUTA_ADB SERIAL_DISPOSITIVO"
-    )
+ROOT = Path(__file__).resolve().parents[1]
+
+HTTP = urllib.request.build_opener(
+    urllib.request.ProxyHandler({})
+)
 
 
-adb = sys.argv[1]
-serial = sys.argv[2]
-
-
-def run(*args):
+def run(adb, serial, *args):
     return subprocess.check_output(
-        [
-            adb,
-            "-s",
-            serial,
-            *args,
-        ],
+        [adb, "-s", serial, *args],
         text=True,
     ).strip()
 
 
-def check_device():
+def check_device(adb, serial):
     output = subprocess.check_output(
-        [
-            adb,
-            "devices",
-        ],
+        [adb, "devices"],
         text=True,
     )
 
-    expected = (
-        serial
-        + "\tdevice"
-    )
+    devices = [
+        line.split()
+        for line in output.splitlines()
+    ]
 
-    if expected not in output:
-        raise AssertionError(
-            f"El dispositivo {serial} no está disponible mediante ADB."
+    if [serial, "device"] not in devices:
+        raise RuntimeError(
+            f"El dispositivo {serial} no esta conectado."
         )
 
-    print(
-        "PASS: dispositivo Android conectado"
-    )
+    print("PASS: dispositivo Android conectado")
 
 
-def check_app():
+def check_app(adb, serial):
     packages = run(
+        adb,
+        serial,
         "shell",
         "pm",
         "list",
@@ -78,146 +52,169 @@ def check_app():
         "com.app.swnl",
     )
 
-    if "package:com.app.swnl" not in packages:
-        raise AssertionError(
-            "SWNL no está instalada en el dispositivo."
+    if "package:com.app.swnl" not in packages.splitlines():
+        raise RuntimeError(
+            "SWNL no esta instalada."
         )
 
-    print(
-        "PASS: SWNL instalada"
-    )
+    print("PASS: SWNL instalada")
 
 
-def check_reverse():
+def check_reverse(adb, serial):
     output = run(
+        adb,
+        serial,
         "reverse",
         "--list",
     )
 
-    if (
-        "tcp:54321 tcp:55321"
-        not in output
-        and
-        "tcp:54321 tcp:54321"
-        not in output
-    ):
-        raise AssertionError(
-            "No existe el túnel ADB hacia la API de Supabase."
+    mappings = {}
+
+    for line in output.splitlines():
+        parts = line.split()
+
+        if len(parts) >= 2:
+            local, remote = parts[-2:]
+
+            if local.startswith("tcp:") and remote.startswith("tcp:"):
+                mappings[int(local[4:])] = int(remote[4:])
+
+    api_port = mappings.get(54321)
+
+    if api_port is None:
+        raise RuntimeError(
+            "No existe el tunel ADB hacia Supabase."
         )
 
     print(
-        "PASS: túnel ADB hacia Supabase"
+        f"PASS: tunel API 54321 -> {api_port}"
     )
 
-    if (
-        "tcp:55324 tcp:55324"
-        in output
-        or
-        "tcp:54324 tcp:54324"
-        in output
-    ):
-        print(
-            "PASS: túnel ADB hacia Mailpit"
-        )
-    else:
-        print(
-            "INFO: Mailpit no tiene túnel ADB. "
-            "Solo es necesario si quieres abrirlo desde el emulador."
-        )
+    expected_mailpit = api_port + 3
 
-
-def find_supabase():
-    candidates = [
-        "http://127.0.0.1:55321",
-        "http://127.0.0.1:54321",
-    ]
-
-    for url in candidates:
-        try:
-            request = urllib.request.Request(
-                url + "/auth/v1/health",
-                method="GET",
+    for emulator_port in (45324, 54324, 55324):
+        if mappings.get(emulator_port) == expected_mailpit:
+            print(
+                f"PASS: tunel Mailpit "
+                f"{emulator_port} -> {expected_mailpit}"
             )
 
-            with urllib.request.urlopen(
-                request,
-                timeout=3,
-            ) as response:
-                if response.status < 500:
-                    print(
-                        f"PASS: Supabase accesible en {url}"
-                    )
-                    return url
+            return api_port, expected_mailpit
 
-        except urllib.error.HTTPError as error:
-            if error.code < 500:
-                print(
-                    f"PASS: Supabase accesible en {url}"
-                )
-                return url
-
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-        ):
-            pass
-
-    raise AssertionError(
-        "No se puede acceder a Supabase local."
+    raise RuntimeError(
+        "No existe un tunel Mailpit valido."
     )
 
 
-def find_mailpit():
-    candidates = [
-        "http://127.0.0.1:55324",
-        "http://127.0.0.1:54324",
-    ]
+def public_key():
+    configuration = (
+        ROOT
+        / "shared"
+        / "src"
+        / "core"
+        / "auth"
+        / "SupabaseConfiguration.kt"
+    )
 
-    for url in candidates:
-        try:
-            with urllib.request.urlopen(
-                url + "/api/v1/messages",
-                timeout=3,
-            ) as response:
+    content = configuration.read_text(
+        encoding="utf-8"
+    )
 
-                data = json.load(
-                    response
-                )
+    match = re.search(
+        r'publicKey\s*=\s*"(sb_publishable_[A-Za-z0-9_-]+)"',
+        content,
+    )
 
-                if "messages" in data:
-                    print(
-                        f"PASS: Mailpit accesible en {url}"
-                    )
-                    return url
+    if not match:
+        raise RuntimeError(
+            "No se encuentra una clave publica valida."
+        )
 
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-            json.JSONDecodeError,
-        ):
-            pass
+    return match.group(1)
 
-    raise AssertionError(
-        "No se puede acceder a Mailpit."
+
+def check_services(api_port, mailpit_port, key):
+    api_url = (
+        f"http://127.0.0.1:{api_port}"
+    )
+
+    request = urllib.request.Request(
+        api_url + "/auth/v1/health",
+        headers={
+            "apikey": key,
+        },
+    )
+
+    with HTTP.open(request, timeout=10) as response:
+        if response.status != 200:
+            raise RuntimeError(
+                "Supabase Auth no responde correctamente."
+            )
+
+    print(
+        f"PASS: Supabase accesible en {api_url}"
+    )
+
+    mailpit_url = (
+        f"http://127.0.0.1:{mailpit_port}"
+    )
+
+    with HTTP.open(
+        mailpit_url + "/api/v1/messages",
+        timeout=10,
+    ) as response:
+
+        data = json.load(response)
+
+        if "messages" not in data:
+            raise RuntimeError(
+                "Respuesta de Mailpit no valida."
+            )
+
+    print(
+        f"PASS: Mailpit accesible en {mailpit_url}"
     )
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit(
+            "Uso: check_authentication.py "
+            "RUTA_ADB SERIAL_DISPOSITIVO"
+        )
+
+    adb = sys.argv[1]
+    serial = sys.argv[2]
+
     print(
-        "Comprobando entorno de autenticación de SWNL..."
+        "Comprobando entorno de autenticacion de SWNL..."
     )
 
-    check_device()
-    check_app()
-    check_reverse()
-    find_supabase()
-    find_mailpit()
+    check_device(adb, serial)
+    check_app(adb, serial)
+
+    api_port, mailpit_port = check_reverse(
+        adb,
+        serial,
+    )
+
+    check_services(
+        api_port,
+        mailpit_port,
+        public_key(),
+    )
 
     print()
     print(
-        "PASS: infraestructura local de autenticación preparada"
+        "PASS: infraestructura local de autenticacion preparada"
     )
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+
+    except Exception as error:
+        raise SystemExit(
+            f"ERROR: {error}"
+        )

@@ -2,30 +2,25 @@ package com.app.swnl.feature.profile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.app.swnl.core.components.SwnlInfoCard
-import com.app.swnl.core.design.SwnlBackground
-import com.app.swnl.core.design.SwnlBorder
-import com.app.swnl.core.design.SwnlGreen
+import com.app.swnl.core.design.*
+import com.app.swnl.domain.model.UserProfile
 
 @Composable
 fun ProfileScreen(
     email: String,
+    profile: UserProfile,
     isBusy: Boolean,
     message: String?,
     onSignOut: () -> Unit
@@ -34,12 +29,8 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                SwnlBackground
-            )
-            .verticalScroll(
-                rememberScrollState()
-            )
+            .background(SwnlBackground)
+            .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = 22.dp,
                 vertical = 26.dp
@@ -53,11 +44,7 @@ fun ProfileScreen(
             fontWeight = FontWeight.Black
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                28.dp
-            )
-        )
+        Spacer(Modifier.height(28.dp))
 
         Text(
             text = "TU CUENTA",
@@ -65,35 +52,113 @@ fun ProfileScreen(
             style = MaterialTheme.typography.labelLarge
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                6.dp
-            )
-        )
+        Spacer(Modifier.height(6.dp))
 
         Text(
             text = "Perfil",
             style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
+            color = SwnlTextPrimary
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                10.dp
-            )
-        )
+        Spacer(Modifier.height(24.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .background(
+                        color = SwnlGreen,
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+
+                Text(
+                    text = profile.name
+                        .take(2)
+                        .uppercase(),
+                    color = SwnlBackground,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 24.sp
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+
+                Text(
+                    text = profile.name,
+                    color = SwnlTextPrimary,
+                    style = MaterialTheme.typography.headlineMedium
+                )
+
+                Text(
+                    text = profile.sport.title,
+                    color = SwnlGreen,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+        Spacer(Modifier.height(28.dp))
 
         Text(
-            text = "Gestiona tu cuenta y, más adelante, tu información deportiva.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = "TUS DATOS",
+            color = SwnlTextSecondary,
+            style = MaterialTheme.typography.labelLarge
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                30.dp
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+
+            ProfileMetric(
+                title = "Edad",
+                value = profile.age.toString(),
+                unit = "años",
+                modifier = Modifier.weight(1f)
             )
+
+            ProfileMetric(
+                title = "Altura",
+                value = formatNumber(profile.heightCm),
+                unit = "cm",
+                modifier = Modifier.weight(1f)
+            )
+
+            ProfileMetric(
+                title = "Peso",
+                value = formatNumber(profile.weightKg),
+                unit = "kg",
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        SwnlInfoCard(
+            title = "Objetivo",
+            value = profile.goal.title,
+            subtitle = profile.goal.description
         )
+
+        Spacer(Modifier.height(14.dp))
+
+        SwnlInfoCard(
+            title = "Deporte principal",
+            value = profile.sport.title,
+            subtitle = profile.sport.description
+        )
+
+        Spacer(Modifier.height(14.dp))
 
         SwnlInfoCard(
             title = "Cuenta",
@@ -101,30 +166,14 @@ fun ProfileScreen(
             subtitle = "Sesión iniciada correctamente"
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                14.dp
-            )
-        )
-
-        SwnlInfoCard(
-            title = "Perfil deportivo",
-            value = "Pendiente",
-            subtitle = "Tus datos, objetivo y deporte principal se configurarán durante el onboarding."
-        )
-
-        Spacer(
-            modifier = Modifier.height(
-                28.dp
-            )
-        )
+        Spacer(Modifier.height(28.dp))
 
         OutlinedButton(
             onClick = onSignOut,
             enabled = !isBusy,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
+                .heightIn(min = 56.dp),
             shape = MaterialTheme.shapes.medium,
             border = BorderStroke(
                 width = 1.dp,
@@ -136,29 +185,84 @@ fun ProfileScreen(
         ) {
 
             Text(
-                text =
-                    if (isBusy) {
-                        "CERRANDO SESIÓN..."
-                    } else {
-                        "CERRAR SESIÓN"
-                    },
+                text = if (isBusy) {
+                    "CERRANDO SESIÓN..."
+                } else {
+                    "CERRAR SESIÓN"
+                },
                 fontWeight = FontWeight.ExtraBold
             )
         }
 
         message?.let {
 
-            Spacer(
-                modifier = Modifier.height(
-                    16.dp
-                )
-            )
+            Spacer(Modifier.height(16.dp))
 
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = SwnlTextSecondary
             )
         }
+    }
+}
+
+@Composable
+private fun ProfileMetric(
+    title: String,
+    value: String,
+    unit: String,
+    modifier: Modifier = Modifier
+) {
+
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = SwnlSurfaceElevated
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = SwnlBorder
+        )
+    ) {
+
+        Column(
+            modifier = Modifier.padding(14.dp)
+        ) {
+
+            Text(
+                text = title,
+                color = SwnlTextSecondary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = value,
+                color = SwnlGreen,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp
+            )
+
+            Text(
+                text = unit,
+                color = SwnlTextSecondary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+private fun formatNumber(value: Double): String {
+
+    return if (value % 1.0 == 0.0) {
+
+        value.toInt().toString()
+
+    } else {
+
+        value.toString().replace('.', ',')
     }
 }

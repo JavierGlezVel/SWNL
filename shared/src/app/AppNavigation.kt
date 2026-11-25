@@ -1,17 +1,12 @@
 package com.app.swnl.app
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,41 +17,43 @@ import androidx.navigation.compose.rememberNavController
 import com.app.swnl.core.auth.AuthSession
 import com.app.swnl.core.auth.SupabaseAuthRepository
 import com.app.swnl.core.auth.rememberSecureAuthStorage
+import com.app.swnl.core.auth.rememberProfileStorageFactory
 import com.app.swnl.core.design.SwnlBackground
 import com.app.swnl.core.design.SwnlGreen
 import com.app.swnl.core.design.SwnlSurface
+import com.app.swnl.core.design.SwnlTextPrimary
 import com.app.swnl.core.design.SwnlTextSecondary
+import com.app.swnl.core.designsystem.SwnlPrimaryButton
+import com.app.swnl.core.designsystem.SwnlSecondaryButton
+import com.app.swnl.data.profile.LocalProfileRepository
+import com.app.swnl.data.profile.ProfileRepository
+import com.app.swnl.domain.model.UserProfile
 import com.app.swnl.feature.auth.AuthFormState
 import com.app.swnl.feature.auth.AuthPage
 import com.app.swnl.feature.auth.AuthScreen
 import com.app.swnl.feature.auth.AuthViewModel
 import com.app.swnl.feature.main.MainSection
 import com.app.swnl.feature.main.MainSectionScreen
+import com.app.swnl.feature.onboarding.OnboardingScreen
+import com.app.swnl.feature.onboarding.OnboardingViewModel
+import com.app.swnl.feature.profile.ProfileAccessState
+import com.app.swnl.feature.profile.ProfileSession
 import com.app.swnl.feature.profile.ProfileScreen
 import com.app.swnl.feature.welcome.WelcomeScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private object Routes {
 
-    const val WELCOME =
-        "welcome"
+    const val WELCOME = "welcome"
+    const val AUTH = "auth"
+    const val ONBOARDING = "onboarding"
 
-    const val AUTH =
-        "auth"
-
-    const val HOME =
-        "home"
-
-    const val TRAINING =
-        "training"
-
-    const val PROGRESS =
-        "progress"
-
-    const val NUTRITION =
-        "nutrition"
-
-    const val PROFILE =
-        "profile"
+    const val HOME = "home"
+    const val TRAINING = "training"
+    const val PROGRESS = "progress"
+    const val NUTRITION = "nutrition"
+    const val PROFILE = "profile"
 }
 
 private data class MainDestination(
@@ -66,81 +63,79 @@ private data class MainDestination(
     val section: MainSection
 )
 
-private val mainDestinations =
-    listOf(
+private val mainDestinations = listOf(
 
-        MainDestination(
-            route = Routes.HOME,
-            title = "Inicio",
-            symbol = "⌂",
-            section = MainSection.HOME
-        ),
+    MainDestination(
+        route = Routes.HOME,
+        title = "Inicio",
+        symbol = "⌂",
+        section = MainSection.HOME
+    ),
 
-        MainDestination(
-            route = Routes.TRAINING,
-            title = "Entrenar",
-            symbol = "▶",
-            section = MainSection.TRAINING
-        ),
+    MainDestination(
+        route = Routes.TRAINING,
+        title = "Entrenar",
+        symbol = "▶",
+        section = MainSection.TRAINING
+    ),
 
-        MainDestination(
-            route = Routes.PROGRESS,
-            title = "Progreso",
-            symbol = "↗",
-            section = MainSection.PROGRESS
-        ),
+    MainDestination(
+        route = Routes.PROGRESS,
+        title = "Progreso",
+        symbol = "↗",
+        section = MainSection.PROGRESS
+    ),
 
-        MainDestination(
-            route = Routes.NUTRITION,
-            title = "Nutrición",
-            symbol = "●",
-            section = MainSection.NUTRITION
-        ),
+    MainDestination(
+        route = Routes.NUTRITION,
+        title = "Nutrición",
+        symbol = "●",
+        section = MainSection.NUTRITION
+    ),
 
-        MainDestination(
-            route = Routes.PROFILE,
-            title = "Perfil",
-            symbol = "☺",
-            section = MainSection.PROFILE
-        )
+    MainDestination(
+        route = Routes.PROFILE,
+        title = "Perfil",
+        symbol = "☺",
+        section = MainSection.PROFILE
     )
+)
 
 @Composable
 fun AppNavigation() {
 
-    val storage =
-        rememberSecureAuthStorage()
+    val storage = rememberSecureAuthStorage()
 
-    val repository =
-        remember(
-            storage
-        ) {
-            SupabaseAuthRepository(
-                storage
+    val repository = remember(storage) {
+
+        SupabaseAuthRepository(storage)
+    }
+
+    val profileStorageFactory =
+        rememberProfileStorageFactory()
+
+    val profileRepository =
+        remember(profileStorageFactory) {
+
+            LocalProfileRepository(
+                profileStorageFactory
             )
         }
 
-    val authViewModel =
-        viewModel {
-            AuthViewModel(
-                repository
-            )
-        }
+    val authViewModel = viewModel {
 
-    val session by
-    authViewModel
+        AuthViewModel(repository)
+    }
+
+    val session by authViewModel
         .session
         .collectAsStateWithLifecycle()
 
-    val form by
-    authViewModel
+    val form by authViewModel
         .form
         .collectAsStateWithLifecycle()
 
-    when (
-        val currentSession =
-            session
-    ) {
+    when (val currentSession = session) {
 
         AuthSession.Checking -> {
 
@@ -179,11 +174,15 @@ fun AppNavigation() {
 
         is AuthSession.SignedIn -> {
 
-            AuthenticatedNavigation(
-                session = currentSession,
-                form = form,
-                model = authViewModel
-            )
+            key(currentSession.userId) {
+
+                AuthenticatedFlow(
+                    session = currentSession,
+                    form = form,
+                    model = authViewModel,
+                    profileRepository = profileRepository
+                )
+            }
         }
     }
 }
@@ -194,68 +193,47 @@ private fun SignedOutNavigation(
     model: AuthViewModel
 ) {
 
-    val navController =
-        rememberNavController()
+    val navController = rememberNavController()
 
     Scaffold(
-        containerColor =
-            SwnlBackground
+        containerColor = SwnlBackground
     ) { innerPadding ->
 
         NavHost(
-            navController =
-                navController,
-
-            startDestination =
-                Routes.WELCOME,
-
-            modifier =
-                Modifier.padding(
-                    innerPadding
-                )
+            navController = navController,
+            startDestination = Routes.WELCOME,
+            modifier = Modifier.padding(innerPadding)
         ) {
 
-            composable(
-                route =
-                    Routes.WELCOME
-            ) {
+            composable(Routes.WELCOME) {
 
                 WelcomeScreen(
 
                     onLoginClick = {
 
-                        model.page(
-                            AuthPage.LOGIN
-                        )
+                        model.page(AuthPage.LOGIN)
 
                         navController.navigate(
                             Routes.AUTH
                         ) {
-                            launchSingleTop =
-                                true
+                            launchSingleTop = true
                         }
                     },
 
                     onRegisterClick = {
 
-                        model.page(
-                            AuthPage.REGISTER
-                        )
+                        model.page(AuthPage.REGISTER)
 
                         navController.navigate(
                             Routes.AUTH
                         ) {
-                            launchSingleTop =
-                                true
+                            launchSingleTop = true
                         }
                     }
                 )
             }
 
-            composable(
-                route =
-                    Routes.AUTH
-            ) {
+            composable(Routes.AUTH) {
 
                 AuthScreen(
                     state = form,
@@ -268,173 +246,426 @@ private fun SignedOutNavigation(
 }
 
 @Composable
+private fun AuthenticatedFlow(
+    session: AuthSession.SignedIn,
+    form: AuthFormState,
+    model: AuthViewModel,
+    profileRepository: ProfileRepository
+) {
+
+    val profileSession = remember(
+        session.userId,
+        profileRepository
+    ) {
+
+        ProfileSession(
+            repository = profileRepository,
+            userId = session.userId
+        )
+    }
+
+    var profileState by remember(profileSession) {
+
+        mutableStateOf<ProfileAccessState>(
+            ProfileAccessState.Loading
+        )
+    }
+
+    val currentState = profileState
+
+    LaunchedEffect(profileSession, currentState) {
+
+        when (currentState) {
+
+            ProfileAccessState.Loading -> {
+
+                profileState =
+                    withContext(Dispatchers.Default) {
+
+                        profileSession.load()
+                    }
+            }
+
+            is ProfileAccessState.Saving -> {
+
+                profileState =
+                    withContext(Dispatchers.Default) {
+
+                        profileSession.save(
+                            currentState.profile
+                        )
+                    }
+            }
+
+            else -> Unit
+        }
+    }
+
+    when (currentState) {
+
+        ProfileAccessState.Loading -> {
+
+            ProfileStatusScreen(
+                title = "Cargando tu perfil",
+                description = "Estamos preparando tu espacio deportivo.",
+                loading = true
+            )
+        }
+
+        ProfileAccessState.NeedsOnboarding -> {
+
+            OnboardingNavigation(
+                form = form,
+                authModel = model,
+                onCompleted = { profile ->
+
+                    profileState =
+                        ProfileAccessState.Saving(
+                            profile
+                        )
+                }
+            )
+        }
+
+        is ProfileAccessState.Saving -> {
+
+            ProfileStatusScreen(
+                title = "Guardando tu perfil",
+                description = "Estamos guardando tus datos deportivos.",
+                loading = true
+            )
+        }
+
+        is ProfileAccessState.Ready -> {
+
+            AuthenticatedNavigation(
+                session = session,
+                profile = currentState.profile,
+                form = form,
+                model = model
+            )
+        }
+
+        ProfileAccessState.LoadFailed -> {
+
+            ProfileStatusScreen(
+                title = "No se ha podido cargar tu perfil",
+                description = "Tus datos no se han eliminado. Vuelve a intentar cargar el perfil.",
+                onRetry = {
+
+                    profileState =
+                        ProfileAccessState.Loading
+                },
+                onSignOut = model::signOut,
+                isBusy = form.busy,
+                message = form.message
+            )
+        }
+
+        is ProfileAccessState.SaveFailed -> {
+
+            ProfileStatusScreen(
+                title = "No se ha podido guardar tu perfil",
+                description = "Conservamos los datos introducidos mientras permanezcas en esta pantalla. Intenta guardarlos de nuevo.",
+                onRetry = {
+
+                    profileState =
+                        ProfileAccessState.Saving(
+                            currentState.profile
+                        )
+                },
+                onSignOut = model::signOut,
+                isBusy = form.busy,
+                message = form.message
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileStatusScreen(
+    title: String,
+    description: String,
+    loading: Boolean = false,
+    onRetry: (() -> Unit)? = null,
+    onSignOut: (() -> Unit)? = null,
+    isBusy: Boolean = false,
+    message: String? = null
+) {
+
+    Scaffold(
+        containerColor = SwnlBackground
+    ) { innerPadding ->
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(26.dp),
+            horizontalAlignment =
+                Alignment.CenterHorizontally,
+            verticalArrangement =
+                Arrangement.Center
+        ) {
+
+            Text(
+                text = "SWNL",
+                color = SwnlGreen,
+                style = MaterialTheme.typography
+                    .headlineLarge,
+                fontWeight = FontWeight.Black
+            )
+
+            Spacer(Modifier.height(30.dp))
+
+            if (loading) {
+
+                CircularProgressIndicator(
+                    color = SwnlGreen
+                )
+
+                Spacer(Modifier.height(24.dp))
+            }
+
+            Text(
+                text = title,
+                color = SwnlTextPrimary,
+                style = MaterialTheme.typography
+                    .headlineSmall,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                text = description,
+                color = SwnlTextSecondary,
+                style = MaterialTheme.typography
+                    .bodyLarge,
+                textAlign = TextAlign.Center
+            )
+
+            if (onRetry != null) {
+
+                Spacer(Modifier.height(28.dp))
+
+                SwnlPrimaryButton(
+                    text = "REINTENTAR",
+                    onClick = onRetry,
+                    enabled = !isBusy,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            if (onSignOut != null) {
+
+                Spacer(Modifier.height(12.dp))
+
+                SwnlSecondaryButton(
+                    text = if (isBusy) {
+                        "CERRANDO SESIÓN..."
+                    } else {
+                        "CERRAR SESIÓN"
+                    },
+                    onClick = onSignOut,
+                    enabled = !isBusy,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            message?.let {
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = it,
+                    color = SwnlTextSecondary,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingNavigation(
+    form: AuthFormState,
+    authModel: AuthViewModel,
+    onCompleted: (UserProfile) -> Unit
+) {
+
+    val navController = rememberNavController()
+
+    Scaffold(
+        containerColor = SwnlBackground
+    ) { innerPadding ->
+
+        NavHost(
+            navController = navController,
+            startDestination = Routes.ONBOARDING,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+
+            composable(Routes.ONBOARDING) {
+
+                val onboardingModel: OnboardingViewModel =
+                    viewModel {
+
+                        OnboardingViewModel()
+                    }
+
+                val state by onboardingModel
+                    .uiState
+                    .collectAsStateWithLifecycle()
+
+                LaunchedEffect(state.completedProfile) {
+
+                    state.completedProfile?.let {
+
+                        onCompleted(it)
+                    }
+                }
+
+                OnboardingScreen(
+                    state = state,
+                    model = onboardingModel,
+                    onSignOut = authModel::signOut,
+                    isBusy = form.busy,
+                    message = form.message
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun AuthenticatedNavigation(
     session: AuthSession.SignedIn,
+    profile: UserProfile,
     form: AuthFormState,
     model: AuthViewModel
 ) {
 
-    val navController =
-        rememberNavController()
+    val navController = rememberNavController()
 
-    val backStackEntry by
-    navController
+    val backStackEntry by navController
         .currentBackStackEntryAsState()
 
-    val currentRoute =
-        backStackEntry
-            ?.destination
-            ?.route
+    val currentRoute = backStackEntry
+        ?.destination
+        ?.route
 
     Scaffold(
-
-        containerColor =
-            SwnlBackground,
+        containerColor = SwnlBackground,
 
         bottomBar = {
 
             NavigationBar(
-                containerColor =
-                    SwnlSurface,
-
-                tonalElevation =
-                    0.dp
+                containerColor = SwnlSurface,
+                tonalElevation = 0.dp
             ) {
 
-                mainDestinations
-                    .forEach { destination ->
+                mainDestinations.forEach { destination ->
 
-                        val selected =
-                            currentRoute ==
+                    val selected =
+                        currentRoute == destination.route
+
+                    NavigationBarItem(
+
+                        selected = selected,
+
+                        onClick = {
+
+                            if (!selected) {
+
+                                navController.navigate(
                                     destination.route
+                                ) {
 
-                        NavigationBarItem(
+                                    popUpTo(Routes.HOME) {
 
-                            selected =
-                                selected,
-
-                            onClick = {
-
-                                if (!selected) {
-
-                                    navController.navigate(
-                                        destination.route
-                                    ) {
-
-                                        popUpTo(
-                                            Routes.HOME
-                                        ) {
-                                            saveState =
-                                                true
-                                        }
-
-                                        launchSingleTop =
-                                            true
-
-                                        restoreState =
-                                            true
+                                        saveState = true
                                     }
+
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                            },
+                            }
+                        },
 
-                            icon = {
+                        icon = {
 
-                                Text(
-                                    text =
-                                        destination.symbol,
+                            Text(
+                                text = destination.symbol,
+                                fontWeight = FontWeight.Black
+                            )
+                        },
 
-                                    fontWeight =
-                                        FontWeight.Black
-                                )
-                            },
+                        label = {
 
-                            label = {
+                            Text(
+                                text = destination.title,
+                                style = MaterialTheme
+                                    .typography.labelLarge
+                            )
+                        },
 
-                                Text(
-                                    text =
-                                        destination.title,
+                        colors = NavigationBarItemDefaults.colors(
 
-                                    style =
-                                        MaterialTheme
-                                            .typography
-                                            .labelLarge
-                                )
-                            },
+                            selectedIconColor =
+                                SwnlBackground,
 
-                            colors =
-                                NavigationBarItemDefaults
-                                    .colors(
+                            selectedTextColor =
+                                SwnlGreen,
 
-                                        selectedIconColor =
-                                            SwnlBackground,
+                            indicatorColor =
+                                SwnlGreen,
 
-                                        selectedTextColor =
-                                            SwnlGreen,
+                            unselectedIconColor =
+                                SwnlTextSecondary,
 
-                                        indicatorColor =
-                                            SwnlGreen,
-
-                                        unselectedIconColor =
-                                            SwnlTextSecondary,
-
-                                        unselectedTextColor =
-                                            SwnlTextSecondary
-                                    )
+                            unselectedTextColor =
+                                SwnlTextSecondary
                         )
-                    }
+                    )
+                }
             }
         }
+
     ) { innerPadding ->
 
         NavHost(
-            navController =
-                navController,
-
-            startDestination =
-                Routes.HOME,
-
-            modifier =
-                Modifier.padding(
-                    innerPadding
-                )
+            navController = navController,
+            startDestination = Routes.HOME,
+            modifier = Modifier.padding(innerPadding)
         ) {
 
-            mainDestinations
-                .forEach { destination ->
+            mainDestinations.forEach { destination ->
 
-                    composable(
-                        route =
-                            destination.route
+                composable(destination.route) {
+
+                    if (
+                        destination.section ==
+                        MainSection.PROFILE
                     ) {
 
-                        if (
-                            destination.section ==
-                            MainSection.PROFILE
-                        ) {
+                        ProfileScreen(
+                            email = session.email,
+                            profile = profile,
+                            isBusy = form.busy,
+                            message = form.message,
+                            onSignOut = model::signOut
+                        )
 
-                            ProfileScreen(
-                                email =
-                                    session.email,
+                    } else {
 
-                                isBusy =
-                                    form.busy,
-
-                                message =
-                                    form.message,
-
-                                onSignOut =
-                                    model::signOut
-                            )
-
-                        } else {
-
-                            MainSectionScreen(
-                                section =
-                                    destination.section
-                            )
-                        }
+                        MainSectionScreen(
+                            section = destination.section,
+                            profile = profile
+                        )
                     }
                 }
+            }
         }
     }
 }
