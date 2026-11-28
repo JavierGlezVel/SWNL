@@ -101,57 +101,23 @@ fun MainSectionScreen(
         Spacer(Modifier.height(10.dp))
 
         Text(
-            text = if (section == MainSection.HOME) {
-
-                "Hola, ${profile.name}. ¿Preparado para seguir progresando?"
-
-            } else {
-
-                section.description
-            },
+            text = section.description,
             style = MaterialTheme.typography.bodyLarge,
             color = SwnlTextSecondary
         )
 
         Spacer(Modifier.height(26.dp))
 
-        if (section == MainSection.HOME) {
+        SectionPreview(section)
 
-            SwnlInfoCard(
-                title = "Tu deporte",
-                value = profile.sport.title,
-                subtitle = profile.sport.description
-            )
+        Spacer(Modifier.height(20.dp))
 
-            Spacer(Modifier.height(14.dp))
-
-            SwnlInfoCard(
-                title = "Tu objetivo",
-                value = profile.goal.title,
-                subtitle = profile.goal.description
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            SwnlInfoCard(
-                title = "Esta semana",
-                value = "0 sesiones",
-                subtitle = "Todavía no tienes entrenamientos registrados."
-            )
-
-        } else {
-
-            SectionPreview(section)
-
-            Spacer(Modifier.height(20.dp))
-
-            SwnlInfoCard(
-                title = "Deporte seleccionado",
-                value = profile.sport.title,
-                subtitle = "Tu experiencia se adaptará a esta disciplina.",
-                accentColor = sectionAccent(section)
-            )
-        }
+        SwnlInfoCard(
+            title = "Deporte seleccionado",
+            value = profile.sport.title,
+            subtitle = "Tu experiencia se adaptará a esta disciplina.",
+            accentColor = sectionAccent(section)
+        )
     }
 }
 

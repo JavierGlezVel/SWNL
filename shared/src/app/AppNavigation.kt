@@ -1,5 +1,7 @@
 package com.app.swnl.app
 
+import com.app.swnl.feature.dashboard.DashboardScreen
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -657,6 +659,24 @@ private fun AuthenticatedNavigation(
                             onSignOut = model::signOut
                         )
 
+                    } else if (destination.section == MainSection.HOME) {
+                        DashboardScreen(
+                            profile = profile,
+                            onOpenTraining = {
+                                navController.navigate(Routes.TRAINING) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            onOpenProfile = {
+                                navController.navigate(Routes.PROFILE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                        )
                     } else {
 
                         MainSectionScreen(
