@@ -23,7 +23,10 @@ fun ProfileScreen(
     profile: UserProfile,
     isBusy: Boolean,
     message: String?,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    unitsState: UnitsState,
+    onSelectUnits: (com.app.swnl.domain.model.UnitSystem) -> Unit,
+    onRetryUnits: () -> Unit,
 ) {
 
     Column(
@@ -129,15 +132,15 @@ fun ProfileScreen(
 
             ProfileMetric(
                 title = "Altura",
-                value = formatNumber(profile.heightCm),
-                unit = "cm",
+                value = unitsState.units?.height(profile.heightCm) ?: "—",
+                unit = unitsState.units?.heightUnit ?: "",
                 modifier = Modifier.weight(1f)
             )
 
             ProfileMetric(
                 title = "Peso",
-                value = formatNumber(profile.weightKg),
-                unit = "kg",
+                value = unitsState.units?.weight(profile.weightKg) ?: "—",
+                unit = unitsState.units?.weightUnit ?: "",
                 modifier = Modifier.weight(1f)
             )
         }
@@ -165,6 +168,10 @@ fun ProfileScreen(
             value = email,
             subtitle = "Sesión iniciada correctamente"
         )
+
+        Spacer(Modifier.height(28.dp))
+
+        UnitsPreference(unitsState, onSelectUnits, onRetryUnits)
 
         Spacer(Modifier.height(28.dp))
 
@@ -252,17 +259,5 @@ private fun ProfileMetric(
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-    }
-}
-
-private fun formatNumber(value: Double): String {
-
-    return if (value % 1.0 == 0.0) {
-
-        value.toInt().toString()
-
-    } else {
-
-        value.toString().replace('.', ',')
     }
 }

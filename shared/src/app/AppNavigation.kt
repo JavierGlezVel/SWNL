@@ -29,6 +29,8 @@ import com.app.swnl.core.design.SwnlTextSecondary
 import com.app.swnl.core.designsystem.SwnlIcons
 import com.app.swnl.core.designsystem.SwnlPrimaryButton
 import com.app.swnl.core.designsystem.SwnlSecondaryButton
+import com.app.swnl.data.preferences.rememberUnitsRepository
+import com.app.swnl.feature.profile.UnitsViewModel
 import com.app.swnl.data.profile.LocalProfileRepository
 import com.app.swnl.data.profile.ProfileRepository
 import com.app.swnl.domain.model.UserProfile
@@ -654,12 +656,21 @@ private fun AuthenticatedNavigation(
                         MainSection.PROFILE
                     ) {
 
+                        val unitsRepository = rememberUnitsRepository()
+                        val unitsModel = viewModel<UnitsViewModel>(key = "units-${session.userId}") {
+                            UnitsViewModel(unitsRepository, session.userId)
+                        }
+                        val unitsState by unitsModel.state.collectAsStateWithLifecycle()
+
                         ProfileScreen(
                             email = session.email,
                             profile = profile,
                             isBusy = form.busy,
                             message = form.message,
-                            onSignOut = model::signOut
+                            onSignOut = model::signOut,
+                            unitsState = unitsState,
+                            onSelectUnits = unitsModel::select,
+                            onRetryUnits = unitsModel::load,
                         )
 
                     } else if (destination.section == MainSection.HOME) {
