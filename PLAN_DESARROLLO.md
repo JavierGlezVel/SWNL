@@ -445,17 +445,24 @@ Revisado el 28 de noviembre de 2026.
   `775c1d1`). Datos personales, objetivo y deporte; recuperación del perfil,
   errores de almacenamiento y separación entre cuentas. Aún sin sincronización
   entre dispositivos ni edición del perfil desde la interfaz.
-- Fase 5: primer bloque en `features/dashboard-deportivo`, sin commit para revisión.
+- Fase 5: primer bloque integrado en `develop` mediante PR #13 (merge `e7bf27d`).
   Inicio tiene pantalla propia, contenido y acentos por deporte, objetivo del
   perfil y accesos a Entrenar/Perfil. Las métricas muestran su indisponibilidad;
   no se inventan sesiones, ritmos ni porcentajes de progreso.
 
-El siguiente bloque es la persistencia de actividad con Room/DataStore (fase 6),
-seguida del módulo de gimnasio (fase 7). Cuando existan registros, se conectarán
-las métricas y resúmenes reales al dashboard. Este incremento no completa la
-parte del dashboard que depende de esos datos.
+- Fase 6: primer incremento en `features/preferencias-unidades`, sin commit para
+  revisión. DataStore guarda unidades por cuenta; Perfil permite presentar altura
+  y peso en cm/kg o in/lb. El perfil conserva sus valores originales en cm/kg y
+  sigue en su almacenamiento seguro actual. El onboarding y el deporte no se
+  duplican en DataStore.
 
-Consultar [dashboard](docs/desarrollo/dashboard.md),
+El siguiente incremento es Room para datos estructurados de actividad, seguido
+del módulo de gimnasio (fase 7). Cuando existan registros, se conectarán las
+métricas y resúmenes reales al dashboard. Estas partes de la fase 5 siguen
+pendientes.
+
+Consultar [preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
+[dashboard](docs/desarrollo/dashboard.md),
 [onboarding](docs/desarrollo/onboarding.md) y
 [entorno local](docs/desarrollo/supabase-local.md).
 

@@ -3,6 +3,7 @@ product:
   platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
 dependencies:
+  - androidx.datastore:datastore-preferences-core:1.2.1
   - io.github.jan-tennert.supabase:auth-kt:3.9.0
   - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
   - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0
