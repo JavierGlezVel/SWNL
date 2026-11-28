@@ -4,6 +4,8 @@ product:
 
 dependencies:
   - androidx.datastore:datastore-preferences-core:1.2.1
+  - androidx.room3:room3-runtime:3.0.3
+  - androidx.sqlite:sqlite-bundled:2.7.1
   - io.github.jan-tennert.supabase:auth-kt:3.9.0
   - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
   - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0
@@ -30,6 +32,10 @@ test-dependencies:
   - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
 
 settings:
+  kotlin:
+    ksp:
+      processors:
+        - androidx.room3:room3-compiler:3.0.3
   android:
     minSdk: 26
   compose:
@@ -37,3 +43,25 @@ settings:
     resources:
       packageName: com.app.swnl.resources
       exposedAccessors: true
+
+settings@android:
+  kotlin:
+    ksp:
+      processorOptions:
+        room.schemaLocation: ./schemas@android
+
+settings@iosArm64:
+  kotlin:
+    ksp:
+      processorOptions:
+        room.schemaLocation: ./schemas@iosArm64
+
+settings@iosSimulatorArm64:
+  kotlin:
+    ksp:
+      processorOptions:
+        room.schemaLocation: ./schemas@iosSimulatorArm64
+
+# Supplies host-native SQLite libraries for local Android JVM tests only.
+test-dependencies@android:
+  - androidx.sqlite:sqlite-bundled-jvm:2.7.1

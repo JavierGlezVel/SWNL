@@ -450,18 +450,24 @@ Revisado el 28 de noviembre de 2026.
   perfil y accesos a Entrenar/Perfil. Las métricas muestran su indisponibilidad;
   no se inventan sesiones, ritmos ni porcentajes de progreso.
 
-- Fase 6: primer incremento en `features/preferencias-unidades`, sin commit para
-  revisión. DataStore guarda unidades por cuenta; Perfil permite presentar altura
+- Fase 6: preferencias de unidades integradas por PR #14 (merge `11cc0b1`).
+  DataStore guarda unidades por cuenta; Perfil permite presentar altura
   y peso en cm/kg o in/lb. El perfil conserva sus valores originales en cm/kg y
   sigue en su almacenamiento seguro actual. El onboarding y el deporte no se
   duplican en DataStore.
 
-El siguiente incremento es Room para datos estructurados de actividad, seguido
-del módulo de gimnasio (fase 7). Cuando existan registros, se conectarán las
-métricas y resúmenes reales al dashboard. Estas partes de la fase 5 siguen
-pendientes.
+- Fase 6: base Room de sesiones en `features/persistencia-entrenamientos`, sin
+  commit para revisión. Incluye guardar, consultar por deporte, actualizar y
+  borrar por cuenta; esquema inicial versionado y pruebas con SQLite real.
+  Todavía no tiene formulario ni conexión con las cifras del dashboard.
 
-Consultar [preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
+El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La captura de
+sesiones y series llegará en la fase 8; después se conectarán métricas reales al
+dashboard. La base de datos se ampliará mediante migraciones para conservar las
+sesiones existentes. Estas partes de la fase 5 siguen pendientes.
+
+Consultar [persistencia de entrenamientos](docs/desarrollo/persistencia-entrenamientos.md),
+[preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
 [dashboard](docs/desarrollo/dashboard.md),
 [onboarding](docs/desarrollo/onboarding.md) y
 [entorno local](docs/desarrollo/supabase-local.md).
