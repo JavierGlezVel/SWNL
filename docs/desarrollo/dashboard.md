@@ -44,17 +44,23 @@ Comprobado en Linux el 28 de noviembre de 2026:
 - `./kotlin test -p android`: 43 tests satisfactorios, sin fallos.
 - `./kotlin build -p android`: compilación satisfactoria.
 
-Pendiente de comprobación manual con una sesión iniciada:
+Comprobado también en el emulador Android con una sesión iniciada y perfil de
+fútbol:
 
-1. Revisar Inicio con perfiles de gimnasio, running y fútbol.
-2. Comprobar nombre, objetivo y métricas correspondientes a cada perfil.
-3. Abrir Entrenar y Perfil desde Inicio y volver mediante la barra y Atrás.
-4. Reiniciar y cambiar de cuenta; comprobar que se presenta el perfil correcto.
-5. Revisar nombres largos, texto ampliado, desplazamiento y lector de pantalla.
+- Inicio muestra el nombre, objetivo y contenido del deporte del perfil.
+- Los cinco iconos vectoriales originales se muestran en la barra inferior.
+- El acceso a Entrenar abre su sección y Atrás devuelve a Inicio.
+- El desplazamiento permite consultar las tres métricas y el acceso al perfil.
+- El botón del perfil abre su pantalla; la barra inferior devuelve a Inicio
+  conservando la posición de desplazamiento.
 
-El emulador disponible estaba en un formulario de registro pendiente con error
-de conexión; no se modificaron sus datos para completar esta revisión. Las
-previews no sustituyen una prueba de navegación con autenticación real.
+Pendiente de comprobación manual:
+
+1. Revisar visualmente perfiles de gimnasio y running (su contenido está cubierto
+   por tests y dispone de previews).
+2. Reiniciar y cambiar de cuenta; comprobar que se presenta el perfil correcto.
+3. Revisar nombres largos, texto ampliado y lector de pantalla.
+
 Los tests y la comprobación visual de iOS quedan pendientes del entorno macOS/CI.
 
 ## Siguiente bloque
