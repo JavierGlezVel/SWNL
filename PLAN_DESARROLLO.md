@@ -434,41 +434,34 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
-Revisado el 22 de noviembre de 2026.
+Revisado el 28 de noviembre de 2026.
 
-- PR #5 integrada: redefinición del producto para gimnasio, running y fútbol.
-- PR #6 integrada: bienvenida y navegación base con cinco secciones provisionales.
-  La arquitectura MVVM + Repository está documentada; sus modelos, repositorios y
-  ViewModels se incorporan con las funcionalidades; autenticación es la primera implementación.
-- La antigua rama `features/definir-deportes` conserva el prototipo de deportes
-  personalizados, pero no está integrada en `develop` y no forma parte del MVP actual.
-- PR #7 integrada: tema oscuro compartido, colores,
-  tipografía, formas, botón principal e iconos vectoriales aplicados a las pantallas
-  existentes. Se corrige también la selección de pestañas al volver atrás.
+- Fases 0–1: alcance para gimnasio, running y fútbol, arquitectura y navegación.
+- Fase 2: sistema visual inicial (PR #7–8) y ampliación de Alberto (PR #10).
+  La app utiliza `core/design`; los formularios conservan componentes de
+  `core/designsystem`. No crear un tercer sistema visual.
+- Fase 3: Supabase Auth (PR #9) e integración con las pantallas (PR #11).
+- Fase 4: onboarding y perfil deportivo local por usuario (PR #12, merge
+  `775c1d1`). Datos personales, objetivo y deporte; recuperación del perfil,
+  errores de almacenamiento y separación entre cuentas. Aún sin sincronización
+  entre dispositivos ni edición del perfil desde la interfaz.
+- Fase 5: primer bloque en `features/dashboard-deportivo`, sin commit para revisión.
+  Inicio tiene pantalla propia, contenido y acentos por deporte, objetivo del
+  perfil y accesos a Entrenar/Perfil. Las métricas muestran su indisponibilidad;
+  no se inventan sesiones, ritmos ni porcentajes de progreso.
 
-- PR #8 integrada: componentes de formularios y estado de carga. Gitflow,
-  Android tests e iOS tests aprobados sobre `c692cd0`; merge `6eab65b`.
+El siguiente bloque es la persistencia de actividad con Room/DataStore (fase 6),
+seguida del módulo de gimnasio (fase 7). Cuando existan registros, se conectarán
+las métricas y resúmenes reales al dashboard. Este incremento no completa la
+parte del dashboard que depende de esos datos.
 
-Fase 3 en `features/flujo-autenticacion`: Supabase aceptado e integración local
-con Docker. La documentación inicial se guardó en `8bad560`, sin merge.
-El usuario ha autorizado el commit y la integración de la implementación en
-`develop` mediante PR, condicionada a las comprobaciones obligatorias.
+Consultar [dashboard](docs/desarrollo/dashboard.md),
+[onboarding](docs/desarrollo/onboarding.md) y
+[entorno local](docs/desarrollo/supabase-local.md).
 
-Incluye contrato AuthRepository, ViewModel, validaciones, formularios de registro,
-confirmación, acceso, recuperación y cierre de sesión. La navegación deja de usar
-el acceso provisional y requiere una sesión real. La sesión usa Keystore en Android
-y Keychain en iOS; los enlaces se verifican contra Supabase.
+Se mantienen los tests existentes de autenticación y perfil. La prueba manual de
+iOS (enlaces, Keychain e interfaz), lectores de pantalla y tamaños ampliados sigue
+siendo necesaria; compilar y pasar tests en CI no sustituye esas comprobaciones.
 
-Validación local: 17 tests Android correctos, build correcto y recorrido real
-completo de autenticación/navegación aprobado en el emulador contra Supabase local.
-Consultar [la guía de ejecución y pruebas](docs/desarrollo/supabase-local.md).
-La validación local de iOS requiere macOS; los tests de ambas plataformas deben
-aprobarse en CI antes de integrar la PR. La prueba manual de enlaces y Keychain
-en iOS sigue pendiente. El siguiente bloque funcional, una vez validada
-e integrada la autenticación, será el onboarding y perfil deportivo (fase 4).
-
-Se han limpiado las ramas integradas de CI, plan, redefinición, arquitectura, tema
-visual y formularios. Se conserva `features/definir-deportes`, no integrada.
-
-La validación visual de accesibilidad (lectores y tamaños ampliados) sigue
-pendiente. Consultar [el sistema visual](docs/diseno/sistema-visual.md).
+La antigua rama `features/definir-deportes` conserva un prototipo sin integrar y
+no forma parte del MVP actual. No reutilizarlo como base para este dashboard.

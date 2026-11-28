@@ -1,10 +1,13 @@
 package com.app.swnl.app
 
+import com.app.swnl.feature.dashboard.DashboardScreen
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,6 +26,7 @@ import com.app.swnl.core.design.SwnlGreen
 import com.app.swnl.core.design.SwnlSurface
 import com.app.swnl.core.design.SwnlTextPrimary
 import com.app.swnl.core.design.SwnlTextSecondary
+import com.app.swnl.core.designsystem.SwnlIcons
 import com.app.swnl.core.designsystem.SwnlPrimaryButton
 import com.app.swnl.core.designsystem.SwnlSecondaryButton
 import com.app.swnl.data.profile.LocalProfileRepository
@@ -59,7 +63,7 @@ private object Routes {
 private data class MainDestination(
     val route: String,
     val title: String,
-    val symbol: String,
+    val icon: ImageVector,
     val section: MainSection
 )
 
@@ -68,35 +72,35 @@ private val mainDestinations = listOf(
     MainDestination(
         route = Routes.HOME,
         title = "Inicio",
-        symbol = "⌂",
+        icon = SwnlIcons.Home,
         section = MainSection.HOME
     ),
 
     MainDestination(
         route = Routes.TRAINING,
         title = "Entrenar",
-        symbol = "▶",
+        icon = SwnlIcons.Training,
         section = MainSection.TRAINING
     ),
 
     MainDestination(
         route = Routes.PROGRESS,
         title = "Progreso",
-        symbol = "↗",
+        icon = SwnlIcons.Progress,
         section = MainSection.PROGRESS
     ),
 
     MainDestination(
         route = Routes.NUTRITION,
         title = "Nutrición",
-        symbol = "●",
+        icon = SwnlIcons.Nutrition,
         section = MainSection.NUTRITION
     ),
 
     MainDestination(
         route = Routes.PROFILE,
         title = "Perfil",
-        symbol = "☺",
+        icon = SwnlIcons.Profile,
         section = MainSection.PROFILE
     )
 )
@@ -595,9 +599,10 @@ private fun AuthenticatedNavigation(
 
                         icon = {
 
-                            Text(
-                                text = destination.symbol,
-                                fontWeight = FontWeight.Black
+                            Icon(
+                                imageVector = destination.icon,
+                                // La etiqueta ya proporciona el nombre accesible.
+                                contentDescription = null,
                             )
                         },
 
@@ -657,6 +662,24 @@ private fun AuthenticatedNavigation(
                             onSignOut = model::signOut
                         )
 
+                    } else if (destination.section == MainSection.HOME) {
+                        DashboardScreen(
+                            profile = profile,
+                            onOpenTraining = {
+                                navController.navigate(Routes.TRAINING) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            onOpenProfile = {
+                                navController.navigate(Routes.PROFILE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                        )
                     } else {
 
                         MainSectionScreen(
