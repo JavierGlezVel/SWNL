@@ -104,3 +104,19 @@ Validación del diario: `./kotlin test -p android` supera 57 pruebas (3 nuevas d
 ViewModel), incluidos errores, reintentos y pulsaciones repetidas. No había
 emulador conectado para la comprobación visual. iOS pendiente de macOS/CI.
 `./kotlin build -p android` también finaliza correctamente.
+
+## Dashboard conectado al diario
+
+Las pantallas del diario se conservan en el commit local `ca8d3ed`. El incremento
+siguiente observa Room desde un DashboardViewModel por cuenta y deporte. Muestra
+la sesión con inicio más reciente, el número de sesiones y la duración acumulada
+de todo el historial local. Guardar o borrar actualiza las cifras mediante Flow.
+Las fechas se presentan en UTC como en el diario. Carga y error se distinguen de
+un historial vacío (0 sesiones y 0 minutos); se puede reintentar la consulta.
+Distancia, ritmo, volumen, marcas y rendimiento siguen sin datos disponibles.
+
+Validado con `./kotlin test -p android` (59 pruebas correctas),
+`./kotlin build -p android` y `git diff --check`. Instalación actualizada en el
+emulador conservando datos: Inicio muestra la sesión existente, 1 sesión y
+60 minutos. Las pruebas nuevas comprueban altas/bajas, filtrado por deporte,
+totales, última sesión y recuperación de errores. iOS pendiente de CI/macOS.

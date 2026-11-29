@@ -3,6 +3,7 @@ package com.app.swnl.app
 import com.app.swnl.data.training.rememberTrainingRepository
 import com.app.swnl.feature.training.TrainingViewModel
 import com.app.swnl.feature.training.TrainingScreen
+import com.app.swnl.feature.dashboard.DashboardViewModel
 import com.app.swnl.feature.dashboard.DashboardScreen
 
 import androidx.compose.foundation.layout.*
@@ -684,8 +685,15 @@ private fun AuthenticatedNavigation(
                         val trainingState by trainingModel.state.collectAsStateWithLifecycle()
                         TrainingScreen(profile.sport, trainingModel, trainingState)
                     } else if (destination.section == MainSection.HOME) {
+                        val repository = rememberTrainingRepository(session.userId)
+                        val dashboardModel = viewModel<DashboardViewModel>(key = "dashboard-${session.userId}-${profile.sport}") {
+                            DashboardViewModel(repository, profile.sport)
+                        }
+                        val activity by dashboardModel.state.collectAsStateWithLifecycle()
                         DashboardScreen(
                             profile = profile,
+                            activity = activity,
+                            onRetryActivity = dashboardModel::load,
                             onOpenTraining = {
                                 navController.navigate(Routes.TRAINING) {
                                     popUpTo(Routes.HOME) { saveState = true }

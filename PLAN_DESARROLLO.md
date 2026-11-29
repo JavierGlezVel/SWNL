@@ -460,8 +460,9 @@ Revisado el 29 de noviembre de 2026.
   guardada en el commit local `2c6e3cf` (sin push). Incluye guardar, consultar por deporte, actualizar y
   borrar por cuenta; esquema inicial versionado y pruebas con SQLite real.
   Se está añadiendo en la misma rama un diario con listado, registro básico y
-  detalle con borrado confirmado. Estas pantallas quedan sin commit para revisión.
-  El dashboard aún no muestra cifras reales.
+  detalle con borrado confirmado. Estas pantallas están guardadas en el commit local `ca8d3ed`, sin push.
+  El dashboard se conecta ahora al diario: última sesión, sesiones y duración
+  total por deporte y cuenta. Este incremento queda sin commit para revisión.
 
 Por petición del usuario se adelanta la captura básica de sesiones terminadas:
 título, duración en minutos y notas, para el deporte del perfil. El inicio se

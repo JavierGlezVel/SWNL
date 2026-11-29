@@ -1,0 +1,51 @@
+package com.app.swnl.feature.dashboard
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.app.swnl.domain.model.SportType
+import com.app.swnl.domain.model.TrainingSession
+import com.app.swnl.domain.repository.TrainingRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class DashboardActivityState(
+    val loading: Boolean = true,
+    val error: String? = null,
+    val sessions: List<TrainingSession> = emptyList(),
+) {
+    val totalSeconds: Long get() = sessions.sumOf { it.durationSeconds }
+    val latest: TrainingSession? get() = sessions.maxWithOrNull(compareBy<TrainingSession> { it.startedAtEpochMillis }.thenBy { it.id })
+}
+
+class DashboardViewModel(private val repository: TrainingRepository, private val sport: SportType) : ViewModel() {
+    private val mutableState = MutableStateFlow(DashboardActivityState())
+    val state = mutableState.asStateFlow()
+    private var observation: Job? = null
+    init { load() }
+
+    fun load() {
+        observation?.cancel()
+        mutableState.value = DashboardActivityState()
+        observation = viewModelScope.launch {
+            try {
+                repository.observe(sport).collect { sessions ->
+                    mutableState.value = DashboardActivityState(loading = false, sessions = sessions.filter { it.sport == sport })
+                }
+            } catch (error: CancellationException) { throw error
+            } catch (error: Exception) {
+                mutableState.value = DashboardActivityState(loading = false, error = "No se ha podido cargar tu actividad.")
+            }
+        }
+    }
+}
+
+internal fun DashboardActivityState.metricValue(metric: DashboardMetric): String = when {
+    loading -> "Cargando…"
+    error != null -> "No disponible"
+    metric == DashboardMetric.SESSIONS -> sessions.size.toString()
+    metric == DashboardMetric.DURATION || metric == DashboardMetric.MINUTES -> "${totalSeconds / 60} min"
+    else -> "Sin datos disponibles"
+}

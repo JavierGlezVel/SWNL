@@ -39,6 +39,8 @@ fun DashboardScreen(
     profile: UserProfile,
     onOpenTraining: () -> Unit,
     onOpenProfile: () -> Unit,
+    activity: DashboardActivityState = DashboardActivityState(),
+    onRetryActivity: () -> Unit = {},
 ) {
     val content = dashboardContent(profile)
     val accent = when (profile.sport) {
@@ -67,12 +69,12 @@ fun DashboardScreen(
                 accentColor = accent,
             )
 
-            DashboardActivityCard(content, accent, onOpenTraining)
+            DashboardActivityCard(activity, accent, onOpenTraining, onRetryActivity)
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Tu actividad en cifras", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 Text(
-                    "Las métricas aparecerán cuando puedas registrar tu actividad.",
+                    "Todo tu historial de ${profile.sport.title} guardado en este dispositivo.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -85,7 +87,7 @@ fun DashboardScreen(
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(metric.title, style = MaterialTheme.typography.titleMedium, color = accent)
-                            Text("Sin datos disponibles", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(activity.metricValue(metric), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -99,16 +101,31 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun DashboardActivityCard(content: DashboardContent, accent: Color, onOpenTraining: () -> Unit) {
+private fun DashboardActivityCard(activity: DashboardActivityState, accent: Color, onOpenTraining: () -> Unit, onRetry: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated),
+        colors = CardDefaults.cardColors(
+            containerColor = SwnlSurfaceElevated,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(content.activityTitle, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            Text(content.activityDescription, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Última sesión", color = accent, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            when {
+                activity.loading -> Text("Cargando tu actividad…")
+                activity.error != null -> {
+                    Text(activity.error, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = onRetry) { Text("Reintentar") }
+                }
+                activity.latest == null -> Text("Todavía no has registrado sesiones de este deporte.")
+                else -> {
+                    val latest = requireNotNull(activity.latest)
+                    Text(latest.title, style = MaterialTheme.typography.titleMedium)
+                    Text("${latest.durationSeconds / 60} min · ${kotlin.time.Instant.fromEpochMilliseconds(latest.startedAtEpochMillis).toString().take(10)} (UTC)")
+                }
+            }
             OutlinedButton(onClick = onOpenTraining, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Ver sección Entrenar")
             }
