@@ -78,3 +78,29 @@ bloque. La CI de la PR de preferencias no valida Room.
 
 Referencias: [Room con Kotlin Toolchain](https://kotlin-toolchain.org/latest/user-guide/builtin-tech/ksp/room/),
 [Room multiplataforma](https://developer.android.com/kotlin/multiplatform/room).
+
+## Diario básico (29 de noviembre de 2026)
+
+El commit local `2c6e3cf` conserva la base de almacenamiento. Sobre él se añaden,
+sin commit, `TrainingScreen` y `TrainingViewModel`, conectados a la pestaña Entrenar
+con un repositorio por cuenta y un modelo por cuenta/deporte.
+
+- Listado reactivo con carga, vacío, error y reintento.
+- Formulario de sesión recién terminada: título (1–120 caracteres), duración
+  (1–1440 minutos enteros) y notas opcionales (máximo 2000 caracteres).
+- Inicio calculado desde el momento de guardado menos la duración; fechas UTC
+  indicadas explícitamente. No permite aún registrar una fecha pasada arbitraria.
+- Detalle y eliminación con confirmación; cancelar un formulario con contenido
+  pide confirmar que se descarta el borrador.
+- Los fallos de guardado conservan el formulario. Durante la escritura se
+  bloquean acciones repetidas. El borrador vive en el ViewModel, no en disco:
+  cerrar el proceso antes de guardar lo pierde.
+
+Prueba manual propuesta: abrir Entrenar, registrar una sesión, comprobar su
+detalle, reiniciar la app y comprobar persistencia, cancelar y confirmar el
+borrado. Las métricas del dashboard y la edición de sesiones quedan pendientes.
+
+Validación del diario: `./kotlin test -p android` supera 57 pruebas (3 nuevas del
+ViewModel), incluidos errores, reintentos y pulsaciones repetidas. No había
+emulador conectado para la comprobación visual. iOS pendiente de macOS/CI.
+`./kotlin build -p android` también finaliza correctamente.

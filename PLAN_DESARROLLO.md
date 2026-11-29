@@ -434,7 +434,7 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
-Revisado el 28 de noviembre de 2026.
+Revisado el 29 de noviembre de 2026.
 
 - Fases 0–1: alcance para gimnasio, running y fútbol, arquitectura y navegación.
 - Fase 2: sistema visual inicial (PR #7–8) y ampliación de Alberto (PR #10).
@@ -456,13 +456,20 @@ Revisado el 28 de noviembre de 2026.
   sigue en su almacenamiento seguro actual. El onboarding y el deporte no se
   duplican en DataStore.
 
-- Fase 6: base Room de sesiones en `features/persistencia-entrenamientos`, sin
-  commit para revisión. Incluye guardar, consultar por deporte, actualizar y
+- Fase 6: base Room de sesiones en `features/persistencia-entrenamientos`,
+  guardada en el commit local `2c6e3cf` (sin push). Incluye guardar, consultar por deporte, actualizar y
   borrar por cuenta; esquema inicial versionado y pruebas con SQLite real.
-  Todavía no tiene formulario ni conexión con las cifras del dashboard.
+  Se está añadiendo en la misma rama un diario con listado, registro básico y
+  detalle con borrado confirmado. Estas pantallas quedan sin commit para revisión.
+  El dashboard aún no muestra cifras reales.
 
-El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La captura de
-sesiones y series llegará en la fase 8; después se conectarán métricas reales al
+Por petición del usuario se adelanta la captura básica de sesiones terminadas:
+título, duración en minutos y notas, para el deporte del perfil. El inicio se
+calcula restando la duración al momento de guardado; las fechas se muestran en UTC.
+No incluye edición de fechas, cronómetro ni series.
+
+El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La ejecución
+guiada y las series llegarán en la fase 8; después se conectarán métricas reales al
 dashboard. La base de datos se ampliará mediante migraciones para conservar las
 sesiones existentes. Estas partes de la fase 5 siguen pendientes.
 
