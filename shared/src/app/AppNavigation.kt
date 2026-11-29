@@ -1,6 +1,8 @@
 package com.app.swnl.app
 
 import com.app.swnl.feature.dashboard.DashboardScreen
+import com.app.swnl.feature.training.TrainingScreen
+import com.app.swnl.feature.progress.ProgressScreen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -676,6 +678,7 @@ private fun AuthenticatedNavigation(
                     } else if (destination.section == MainSection.HOME) {
                         DashboardScreen(
                             profile = profile,
+                            userId = session.userId,
                             onOpenTraining = {
                                 navController.navigate(Routes.TRAINING) {
                                     popUpTo(Routes.HOME) { saveState = true }
@@ -690,7 +693,18 @@ private fun AuthenticatedNavigation(
                                     restoreState = true
                                 }
                             },
+                            onOpenProgress = {
+                                navController.navigate(Routes.PROGRESS) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                         )
+                    } else if (destination.section == MainSection.TRAINING) {
+                        TrainingScreen(profile = profile, userId = session.userId)
+                    } else if (destination.section == MainSection.PROGRESS) {
+                        ProgressScreen(profile = profile, userId = session.userId)
                     } else {
 
                         MainSectionScreen(
