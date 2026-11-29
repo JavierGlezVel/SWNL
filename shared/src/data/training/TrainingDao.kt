@@ -13,15 +13,15 @@ internal interface TrainingDao {
     suspend fun find(userId: String, id: String): TrainingEntity?
 
     @Query("""
-        INSERT INTO training_sessions (userId, id, sport, title, startedAtEpochMillis, durationSeconds, notes)
-        VALUES (:userId, :id, :sport, :title, :startedAtEpochMillis, :durationSeconds, :notes)
+        INSERT INTO training_sessions (userId, id, sport, title, startedAtEpochMillis, durationSeconds, notes, perceivedPerformance)
+        VALUES (:userId, :id, :sport, :title, :startedAtEpochMillis, :durationSeconds, :notes, :perceivedPerformance)
         ON CONFLICT(userId, id) DO UPDATE SET
             sport = excluded.sport, title = excluded.title,
             startedAtEpochMillis = excluded.startedAtEpochMillis,
-            durationSeconds = excluded.durationSeconds, notes = excluded.notes
+            durationSeconds = excluded.durationSeconds, notes = excluded.notes, perceivedPerformance = excluded.perceivedPerformance
     """)
     suspend fun save(userId: String, id: String, sport: String, title: String,
-                     startedAtEpochMillis: Long, durationSeconds: Long, notes: String)
+                     startedAtEpochMillis: Long, durationSeconds: Long, notes: String, perceivedPerformance: Int?)
 
     @Query("DELETE FROM training_sessions WHERE userId = :userId AND id = :id")
     suspend fun delete(userId: String, id: String): Int

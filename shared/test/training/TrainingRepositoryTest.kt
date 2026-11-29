@@ -24,6 +24,8 @@ class TrainingRepositoryTest {
     )
 
     @Test fun invalidSessionsAreRejectedBeforeWriting() {
+        assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 0) }
+        assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 6) }
         assertFailsWith<IllegalArgumentException> { session.copy(id = "invalid") }
         assertFailsWith<IllegalArgumentException> { session.copy(title = "   ") }
         assertFailsWith<IllegalArgumentException> { session.copy(title = "a".repeat(121)) }

@@ -22,6 +22,7 @@ internal class RoomTrainingRepository(private val dao: TrainingDao, userId: Stri
             startedAtEpochMillis = session.startedAtEpochMillis,
             durationSeconds = session.durationSeconds,
             notes = session.notes,
+            perceivedPerformance = session.perceivedPerformance,
         )
     }
 
@@ -35,4 +36,5 @@ private fun TrainingEntity.toDomain() = TrainingSession(
     startedAtEpochMillis = startedAtEpochMillis,
     durationSeconds = durationSeconds,
     notes = notes,
+    perceivedPerformance = perceivedPerformance,
 )

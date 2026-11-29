@@ -120,3 +120,25 @@ Validado con `./kotlin test -p android` (59 pruebas correctas),
 emulador conservando datos: Inicio muestra la sesión existente, 1 sesión y
 60 minutos. Las pruebas nuevas comprueban altas/bajas, filtrado por deporte,
 totales, última sesión y recuperación de errores. iOS pendiente de CI/macOS.
+
+## Rendimiento percibido
+
+El dashboard está guardado localmente en `73b6252`. La valoración se desarrolla
+sobre ese commit, pendiente de revisión. Es opcional, de 1 (Muy mal) a 5 (Muy
+bien), con opción explícita Sin valorar. Se recoge en el formulario y puede
+modificarse o quitarse en el detalle; allí se guarda al seleccionar y los errores
+conservan el valor confirmado anterior. No mide la intensidad del esfuerzo.
+
+Room versión 2 añade `perceivedPerformance INTEGER` nullable mediante migración
+1→2, sin borrar datos ni asignar valoraciones a registros antiguos. Se conserva
+el esquema de versión 1 y se exporta el nuevo. La prueba de migración crea una
+base con el esquema anterior, guarda una sesión, la abre con Room 2 y comprueba
+conservación, valoración, reapertura y eliminación de la valoración.
+
+El dashboard de los tres deportes calcula media aritmética (un decimal) y número
+de sesiones valoradas de todo el historial local del deporte seleccionado.
+Las sesiones sin valoración se excluyen; sin valoraciones se muestra ese estado.
+
+Validación final: 61 tests Android correctos y compilación Android correcta.
+Instalado en el emulador conservando la sesión existente; comprobado el dashboard
+con una valoración de 4,0/5 y una sesión valorada. iOS queda pendiente de CI/macOS.

@@ -16,4 +16,5 @@ internal data class TrainingEntity(
     val startedAtEpochMillis: Long,
     val durationSeconds: Long,
     val notes: String,
+    val perceivedPerformance: Int?,
 )

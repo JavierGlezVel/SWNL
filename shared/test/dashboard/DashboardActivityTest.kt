@@ -14,6 +14,15 @@ class DashboardActivityTest {
         "00000000-0000-0000-0000-${id.toString().padStart(12, '0')}", sport, "Sesión $id", id * 1000L, seconds,
     )
 
+    @Test fun performanceAverageExcludesUnratedSessions() {
+        val state = DashboardActivityState(loading = false, sessions = listOf(
+            session(1).copy(perceivedPerformance = 4),
+            session(2).copy(perceivedPerformance = 5), session(3),
+        ))
+        assertEquals("4,5 / 5 · 2 valoradas", state.metricValue(DashboardMetric.PERCEIVED_PERFORMANCE))
+        assertEquals("Sin valoraciones", DashboardActivityState(loading = false).performanceSummary)
+    }
+
     @Test fun totalsAndLatestReflectInsertionsAndDeletionsForSelectedSport() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()

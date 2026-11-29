@@ -16,6 +16,13 @@ data class DashboardActivityState(
     val error: String? = null,
     val sessions: List<TrainingSession> = emptyList(),
 ) {
+    val ratedCount: Int get() = sessions.count { it.perceivedPerformance != null }
+    val performanceSummary: String get() {
+        val ratings = sessions.mapNotNull { it.perceivedPerformance }
+        if (ratings.isEmpty()) return "Sin valoraciones"
+        val tenths = kotlin.math.round(ratings.average() * 10).toInt()
+        return "${tenths / 10},${tenths % 10} / 5 · ${ratings.size} ${if (ratings.size == 1) "valorada" else "valoradas"}"
+    }
     val totalSeconds: Long get() = sessions.sumOf { it.durationSeconds }
     val latest: TrainingSession? get() = sessions.maxWithOrNull(compareBy<TrainingSession> { it.startedAtEpochMillis }.thenBy { it.id })
 }
@@ -45,6 +52,7 @@ class DashboardViewModel(private val repository: TrainingRepository, private val
 internal fun DashboardActivityState.metricValue(metric: DashboardMetric): String = when {
     loading -> "Cargando…"
     error != null -> "No disponible"
+    metric == DashboardMetric.PERCEIVED_PERFORMANCE -> performanceSummary
     metric == DashboardMetric.SESSIONS -> sessions.size.toString()
     metric == DashboardMetric.DURATION || metric == DashboardMetric.MINUTES -> "${totalSeconds / 60} min"
     else -> "Sin datos disponibles"

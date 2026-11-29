@@ -26,12 +26,12 @@ fun dashboardContent(profile: UserProfile): DashboardContent = when (profile.spo
     SportType.GYM -> DashboardContent(
         profile = profile,
         focus = "Tu fuerza, sesión a sesión",
-        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.DURATION, DashboardMetric.VOLUME, DashboardMetric.PERSONAL_BESTS),
+        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.DURATION, DashboardMetric.VOLUME, DashboardMetric.PERSONAL_BESTS, DashboardMetric.PERCEIVED_PERFORMANCE),
     )
     SportType.RUNNING -> DashboardContent(
         profile = profile,
         focus = "Cada carrera cuenta",
-        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.DISTANCE, DashboardMetric.DURATION, DashboardMetric.PACE),
+        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.DISTANCE, DashboardMetric.DURATION, DashboardMetric.PACE, DashboardMetric.PERCEIVED_PERFORMANCE),
     )
     SportType.FOOTBALL -> DashboardContent(
         profile = profile,

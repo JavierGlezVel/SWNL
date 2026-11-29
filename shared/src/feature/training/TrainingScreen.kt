@@ -1,6 +1,8 @@
 package com.app.swnl.feature.training
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,9 +39,10 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
             item {
                 OutlinedTextField(state.notes, { model.edit(notes = it) }, label = { Text("Notas (opcional)") }, enabled = !state.busy, minLines = 3, modifier = Modifier.fillMaxWidth())
             }
+            item { PerformanceSelector(state.perceivedPerformance, !state.busy, model::rate) }
             item {
                 Button(onClick = model::save, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if (state.busy) "Guardando…" else "Guardar sesión") }
-                TextButton(onClick = { if (state.title.isNotEmpty() || state.minutes.isNotEmpty() || state.notes.isNotEmpty()) confirmDiscard = true else model.close() }, enabled = !state.busy) { Text("Cancelar") }
+                TextButton(onClick = { if (state.title.isNotEmpty() || state.minutes.isNotEmpty() || state.notes.isNotEmpty() || state.perceivedPerformance != null) confirmDiscard = true else model.close() }, enabled = !state.busy) { Text("Cancelar") }
             }
         } else if (state.selected != null) {
             val session = state.selected
@@ -48,6 +51,12 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                 Text("Duración: ${session.durationSeconds / 60} min")
                 Text("Inicio (UTC): ${Instant.fromEpochMilliseconds(session.startedAtEpochMillis).toString().take(16).replace('T', ' ')}")
                 Text(session.notes.ifBlank { "Sin notas" })
+            }
+            item {
+                Column {
+                    Text("La valoración se guarda al seleccionarla.")
+                    PerformanceSelector(session.perceivedPerformance, !state.busy, model::saveRating)
+                }
             }
             item {
                 TextButton(onClick = model::close, enabled = !state.busy) { Text("Volver a las sesiones") }
@@ -92,4 +101,27 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
         confirmButton = { TextButton(onClick = { confirmDiscard = false; model.close() }) { Text("Descartar") } },
         dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Seguir editando") } },
     )
+}
+
+@Composable
+private fun PerformanceSelector(value: Int?, enabled: Boolean, onSelect: (Int?) -> Unit) {
+    Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Rendimiento percibido (opcional)", style = MaterialTheme.typography.titleMedium)
+        Text("¿Cómo valoras tu rendimiento? No es la intensidad del esfuerzo.")
+        listOf("Sin valorar", "1 · Muy mal", "2 · Mal", "3 · Normal", "4 · Bien", "5 · Muy bien").forEachIndexed { index, label ->
+            val rating = index.takeIf { it > 0 }
+            Row(
+                modifier = Modifier.fillMaxWidth().selectable(
+                    selected = value == rating,
+                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.RadioButton,
+                    onClick = { onSelect(rating) },
+                ).padding(vertical = 4.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = value == rating, onClick = null, enabled = enabled)
+                Text(label, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
 }

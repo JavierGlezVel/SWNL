@@ -462,12 +462,18 @@ Revisado el 29 de noviembre de 2026.
   Se está añadiendo en la misma rama un diario con listado, registro básico y
   detalle con borrado confirmado. Estas pantallas están guardadas en el commit local `ca8d3ed`, sin push.
   El dashboard se conecta ahora al diario: última sesión, sesiones y duración
-  total por deporte y cuenta. Este incremento queda sin commit para revisión.
+  total por deporte y cuenta. Dashboard guardado en el commit local `73b6252`, sin push.
 
 Por petición del usuario se adelanta la captura básica de sesiones terminadas:
 título, duración en minutos y notas, para el deporte del perfil. El inicio se
 calcula restando la duración al momento de guardado; las fechas se muestran en UTC.
 No incluye edición de fechas, cronómetro ni series.
+
+En esta misma rama se añade rendimiento percibido opcional (1–5), sin commit para
+revisión. Puede registrarse al crear una sesión o modificarse/quitarse en su
+detalle. El dashboard muestra media y número de sesiones valoradas para cada
+deporte. Room pasa a versión 2 con migración que conserva las sesiones antiguas
+sin valoración. No se interpreta como intensidad ni se infieren valores ausentes.
 
 El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La ejecución
 guiada y las series llegarán en la fase 8; después se conectarán métricas reales al
