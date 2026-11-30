@@ -11,6 +11,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 @Database(entities = [TrainingEntity::class, LegacyTrainingImport::class], version = 4, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
