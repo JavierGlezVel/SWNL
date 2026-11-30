@@ -12,7 +12,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 
-@Database(entities = [TrainingEntity::class], version = 2, exportSchema = true)
+@Database(entities = [TrainingEntity::class], version = 3, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
@@ -24,7 +24,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -43,4 +43,8 @@ fun rememberTrainingRepository(userId: String): TrainingRepository {
 
 internal val trainingMigration1To2 = Migration(1, 2) { connection ->
     connection.execSQL("ALTER TABLE training_sessions ADD COLUMN perceivedPerformance INTEGER")
+}
+
+internal val trainingMigration2To3 = Migration(2, 3) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN status TEXT NOT NULL DEFAULT 'COMPLETED'")
 }

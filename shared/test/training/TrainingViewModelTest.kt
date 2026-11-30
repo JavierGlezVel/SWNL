@@ -2,6 +2,8 @@
 package com.app.swnl.training
 
 import androidx.lifecycle.ViewModelStore
+import com.app.swnl.domain.model.TrainingStatus
+import com.app.swnl.feature.training.CreationMode
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.domain.repository.TrainingRepository
@@ -89,6 +91,73 @@ class TrainingViewModelTest {
             advanceUntilIdle()
             assertNull(model.state.value.selected)
             assertTrue(model.state.value.sessions.isEmpty())
+        } finally { store.clear(); Dispatchers.resetMain() }
+    }
+
+    @Test fun scheduledSessionMustStartAndFinishBeforeItCanBeRated() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            var clock = 1_800_000_000_000L
+            val repo = FakeTrainingRepository()
+            val model = TrainingViewModel(repo, SportType.FOOTBALL, { clock })
+            store.put("training", model)
+            advanceUntilIdle()
+            model.create(CreationMode.SCHEDULE)
+            model.edit(title = "Entrenamiento", minutes = "60")
+            model.rate(5)
+            assertNull(model.state.value.perceivedPerformance)
+            val planned = model.state.value.scheduledAt
+            model.save()
+            advanceUntilIdle()
+            val session = model.state.value.sessions.single()
+            assertEquals(TrainingStatus.SCHEDULED, session.status)
+            assertEquals(planned, session.startedAtEpochMillis)
+            model.select(session)
+            model.saveRating(5)
+            model.finish()
+            advanceUntilIdle()
+            assertEquals(TrainingStatus.SCHEDULED, model.state.value.selected?.status)
+            assertEquals(1, repo.writes)
+            model.start()
+            advanceUntilIdle()
+            assertEquals(TrainingStatus.ACTIVE, model.state.value.selected?.status)
+            model.saveRating(5)
+            advanceUntilIdle()
+            assertNull(model.state.value.selected?.perceivedPerformance)
+            clock += 600_000
+            repo.failSave = true
+            model.finish()
+            advanceUntilIdle()
+            assertEquals(TrainingStatus.ACTIVE, model.state.value.selected?.status)
+            repo.failSave = false
+            model.finish()
+            advanceUntilIdle()
+            assertEquals(TrainingStatus.COMPLETED, model.state.value.selected?.status)
+            assertEquals(600L, model.state.value.selected?.durationSeconds)
+            model.saveRating(4)
+            advanceUntilIdle()
+            assertEquals(4, model.state.value.sessions.single().perceivedPerformance)
+        } finally { store.clear(); Dispatchers.resetMain() }
+    }
+
+    @Test fun scheduledDateThatHasPassedCannotBeSaved() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            var clock = 1_800_000_000_000L
+            val repo = FakeTrainingRepository()
+            val model = TrainingViewModel(repo, SportType.GYM, { clock })
+            store.put("training", model)
+            advanceUntilIdle()
+            model.create(CreationMode.SCHEDULE)
+            model.edit(title = "Fuerza", minutes = "30")
+            clock += 7_200_000
+            model.save()
+            advanceUntilIdle()
+            assertEquals(0, repo.writes)
+            assertNotNull(model.state.value.actionError)
+            assertTrue(model.state.value.creating)
         } finally { store.clear(); Dispatchers.resetMain() }
     }
 

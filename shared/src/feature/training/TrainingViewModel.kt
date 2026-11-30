@@ -2,6 +2,7 @@ package com.app.swnl.feature.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.domain.repository.TrainingRepository
@@ -13,6 +14,8 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
+enum class CreationMode { SCHEDULE, START, RECORD }
+
 data class TrainingState(
     val sessions: List<TrainingSession> = emptyList(),
     val loading: Boolean = true,
@@ -20,6 +23,8 @@ data class TrainingState(
     val actionError: String? = null,
     val busy: Boolean = false,
     val creating: Boolean = false,
+    val mode: CreationMode = CreationMode.RECORD,
+    val scheduledAt: Long? = null,
     val selected: TrainingSession? = null,
     val title: String = "",
     val minutes: String = "",
@@ -54,8 +59,8 @@ class TrainingViewModel(
         }
     }
 
-    fun create() {
-        if (!state.value.busy) mutableState.value = state.value.copy(creating = true, selected = null, title = "", minutes = "", notes = "", perceivedPerformance = null, actionError = null)
+    fun create(mode: CreationMode = CreationMode.RECORD) {
+        if (!state.value.busy) mutableState.value = state.value.copy(creating = true, mode = mode, scheduledAt = now() + 3_600_000, selected = null, title = "", minutes = "", notes = "", perceivedPerformance = null, actionError = null)
     }
     fun select(session: TrainingSession) {
         if (!state.value.busy) mutableState.value = state.value.copy(selected = session, actionError = null)
@@ -66,13 +71,49 @@ class TrainingViewModel(
     fun edit(title: String = state.value.title, minutes: String = state.value.minutes, notes: String = state.value.notes) {
         if (!state.value.busy) mutableState.value = state.value.copy(title = title, minutes = minutes, notes = notes, actionError = null)
     }
+    fun schedule(date: Long, hour: Int, minute: Int) {
+        if (state.value.busy) return
+        try {
+            mutableState.value = state.value.copy(scheduledAt = scheduledInstant(date, hour, minute), actionError = null)
+        } catch (error: IllegalArgumentException) {
+            mutableState.value = state.value.copy(actionError = error.message ?: "Fecha no válida.")
+        }
+    }
+
+    fun start() {
+        val session = state.value.selected ?: return
+        if (session.status != TrainingStatus.SCHEDULED) return
+        updateSession(session.copy(status = TrainingStatus.ACTIVE, startedAtEpochMillis = now()))
+    }
+
+    fun finish() {
+        val session = state.value.selected ?: return
+        if (session.status != TrainingStatus.ACTIVE) return
+        updateSession(session.copy(status = TrainingStatus.COMPLETED, durationSeconds = ((now() - session.startedAtEpochMillis) / 1000).coerceAtLeast(1)))
+    }
+
+    private fun updateSession(session: TrainingSession) {
+        if (state.value.busy) return
+        mutableState.value = state.value.copy(busy = true, actionError = null)
+        viewModelScope.launch {
+            try {
+                repository.save(session)
+                mutableState.value = state.value.copy(busy = false, selected = session)
+            } catch (error: CancellationException) { throw error
+            } catch (error: Exception) {
+                mutableState.value = state.value.copy(busy = false, actionError = "No se ha guardado el cambio. Vuelve a intentarlo.")
+            }
+        }
+    }
+
     fun rate(value: Int?) {
-        if (state.value.busy || (value != null && value !in 1..5)) return
+        if (state.value.mode != CreationMode.RECORD || state.value.busy || (value != null && value !in 1..5)) return
         mutableState.value = state.value.copy(perceivedPerformance = value, actionError = null)
     }
 
     fun saveRating(value: Int?) {
         val session = state.value.selected ?: return
+        if (session.status != TrainingStatus.COMPLETED) return
         if (state.value.busy || (value != null && value !in 1..5)) return
         mutableState.value = state.value.copy(busy = true, actionError = null)
         viewModelScope.launch {
@@ -95,10 +136,25 @@ class TrainingViewModel(
             mutableState.value = draft.copy(actionError = "Introduce un título de hasta 120 caracteres, entre 1 y 1440 minutos y notas de hasta 2000 caracteres.")
             return
         }
+        if (draft.mode == CreationMode.SCHEDULE && (draft.scheduledAt == null || draft.scheduledAt <= now())) {
+            mutableState.value = draft.copy(actionError = "Elige una fecha y hora futuras.")
+            return
+        }
         mutableState.value = draft.copy(busy = true, actionError = null)
         viewModelScope.launch {
             try {
-                repository.save(TrainingSession(newId(), sport, draft.title.trim(), (now() - minutes * 60_000).coerceAtLeast(0), minutes * 60, draft.notes, draft.perceivedPerformance))
+                val status = when (draft.mode) {
+                    CreationMode.SCHEDULE -> TrainingStatus.SCHEDULED
+                    CreationMode.START -> TrainingStatus.ACTIVE
+                    CreationMode.RECORD -> TrainingStatus.COMPLETED
+                }
+                val start = when (draft.mode) {
+                    CreationMode.SCHEDULE -> requireNotNull(draft.scheduledAt)
+                    CreationMode.START -> now()
+                    CreationMode.RECORD -> (now() - minutes * 60_000).coerceAtLeast(0)
+                }
+                repository.save(TrainingSession(newId(), sport, draft.title.trim(), start, minutes * 60, draft.notes,
+                    if (status == TrainingStatus.COMPLETED) draft.perceivedPerformance else null, status))
                 mutableState.value = state.value.copy(busy = false, creating = false, title = "", minutes = "", notes = "", perceivedPerformance = null)
             } catch (error: CancellationException) { throw error
             } catch (error: Exception) {

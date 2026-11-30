@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -74,12 +76,12 @@ fun DashboardScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Tu actividad en cifras", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 Text(
-                    "Todo tu historial de ${profile.sport.title} guardado en este dispositivo.",
+                    "Sesiones finalizadas de ${profile.sport.title} en este dispositivo.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // Vertical cards keep long metric names readable at large text sizes.
-                content.metrics.forEach { metric ->
+                content.metrics.filter { it != DashboardMetric.PERCEIVED_PERFORMANCE }.forEach { metric ->
                     Card(
                         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                         colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated),
@@ -92,6 +94,8 @@ fun DashboardScreen(
                     }
                 }
             }
+
+            PerformanceChart(activity, accent)
 
             TextButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Ver mi perfil deportivo")
@@ -123,11 +127,11 @@ private fun DashboardActivityCard(activity: DashboardActivityState, accent: Colo
                 else -> {
                     val latest = requireNotNull(activity.latest)
                     Text(latest.title, style = MaterialTheme.typography.titleMedium)
-                    Text("${latest.durationSeconds / 60} min · ${kotlin.time.Instant.fromEpochMilliseconds(latest.startedAtEpochMillis).toString().take(10)} (UTC)")
+                    Text("${com.app.swnl.feature.training.durationLabel(latest.durationSeconds)} · ${com.app.swnl.feature.training.sessionDateTime(latest.startedAtEpochMillis)}")
                 }
             }
-            OutlinedButton(onClick = onOpenTraining, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Ver sección Entrenar")
+            Button(onClick = onOpenTraining, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = com.app.swnl.core.design.SwnlBackground), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text("Ir a mis entrenamientos", fontWeight = FontWeight.Bold)
             }
         }
     }

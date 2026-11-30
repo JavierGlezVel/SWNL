@@ -1,5 +1,6 @@
 package com.app.swnl.data.training
 
+import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.domain.model.canonicalUuid
@@ -23,6 +24,7 @@ internal class RoomTrainingRepository(private val dao: TrainingDao, userId: Stri
             durationSeconds = session.durationSeconds,
             notes = session.notes,
             perceivedPerformance = session.perceivedPerformance,
+            status = session.status.name,
         )
     }
 
@@ -37,4 +39,5 @@ private fun TrainingEntity.toDomain() = TrainingSession(
     durationSeconds = durationSeconds,
     notes = notes,
     perceivedPerformance = perceivedPerformance,
+    status = TrainingStatus.valueOf(status),
 )

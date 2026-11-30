@@ -17,4 +17,6 @@ internal data class TrainingEntity(
     val durationSeconds: Long,
     val notes: String,
     val perceivedPerformance: Int?,
+    @androidx.room3.ColumnInfo(defaultValue = "'COMPLETED'")
+    val status: String,
 )

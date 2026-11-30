@@ -2,6 +2,7 @@ package com.app.swnl.training
 
 import com.app.swnl.data.training.RoomTrainingRepository
 import com.app.swnl.data.training.TrainingDatabase
+import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
 import kotlinx.coroutines.async
@@ -24,6 +25,8 @@ class TrainingRepositoryTest {
     )
 
     @Test fun invalidSessionsAreRejectedBeforeWriting() {
+        assertFailsWith<IllegalArgumentException> { session.copy(status = TrainingStatus.ACTIVE, perceivedPerformance = 4) }
+        assertFailsWith<IllegalArgumentException> { session.copy(status = TrainingStatus.SCHEDULED, perceivedPerformance = 4) }
         assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 0) }
         assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 6) }
         assertFailsWith<IllegalArgumentException> { session.copy(id = "invalid") }

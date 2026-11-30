@@ -142,3 +142,43 @@ Las sesiones sin valoración se excluyen; sin valoraciones se muestra ese estado
 Validación final: 61 tests Android correctos y compilación Android correcta.
 Instalado en el emulador conservando la sesión existente; comprobado el dashboard
 con una valoración de 4,0/5 y una sesión valorada. iOS queda pendiente de CI/macOS.
+
+## Agenda, estados y gráfica
+
+Rendimiento percibido guardado en `5ee2893` (local). El siguiente incremento
+reorganiza Entrenar como menú con Entrenar ahora, Programar fecha y hora y Añadir
+una sesión ya terminada. Un asistente de tres pasos permite elegir nombre,
+fecha/hora y duración, y confirmar con notas opcionales.
+
+La fecha se elige con calendario y la hora en formato 24 h, en la zona del
+dispositivo. Se guarda el instante UTC; al cambiar de zona se muestra el mismo
+instante en la nueva hora local. Se rechazan horas inexistentes en el cambio de
+horario y fechas pasadas al programar. En una hora repetida por cambio horario
+se usa la primera ocurrencia que resuelve kotlinx-datetime. No hay notificaciones.
+
+Los estados son SCHEDULED, ACTIVE y COMPLETED. Una programada no se completa
+por el paso del reloj: permanece pendiente hasta iniciarla. Empezar guarda el
+inicio real; Finalizar solicita confirmación y guarda el tiempo transcurrido
+(mínimo un segundo). La duración prevista se sustituye por la real al finalizar.
+Las sesiones activas persisten al cerrar la app. No incluye pausa ni cronómetro
+en pantalla. Añadir una sesión terminada mantiene la captura retrospectiva
+básica anterior, calculando el inicio desde su duración.
+
+La valoración solo se admite en COMPLETED, tanto en interfaz como en dominio y
+ViewModel. El dashboard suma únicamente sesiones completadas. La gráfica muestra
+las últimas diez sesiones valoradas en orden cronológico, eje 1–5 y etiquetas
+textuales de fecha, título y valor para accesibilidad. La media corresponde a
+todo el historial completado/valorado. Los puntos están separados por sesión,
+no proporcionalmente al tiempo; una sola valoración aparece como un punto.
+
+Room versión 3 añade status con valor inicial COMPLETED. Las migraciones 1→2→3
+y 2→3 conservan títulos, notas, tiempos y valoraciones. Las sesiones previas ya
+representaban entrenamientos terminados. No se usa migración destructiva.
+
+Validación final del bloque: `./kotlin test -p android` supera 67 pruebas y
+`./kotlin build -p android` compila correctamente. `git diff --check` sin errores.
+Revisión en emulador: botón destacado, gráfica con la valoración anterior,
+menú/categorías, asistente, apertura del calendario y entrada de hora/minutos.
+La prueba visual usó un borrador sin guardarlo; las transiciones completas y las
+migraciones se verificaron con tests. Instalación final conserva el historial.
+iOS y su revisión visual siguen pendientes de macOS/CI.

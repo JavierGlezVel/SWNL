@@ -469,11 +469,17 @@ título, duración en minutos y notas, para el deporte del perfil. El inicio se
 calcula restando la duración al momento de guardado; las fechas se muestran en UTC.
 No incluye edición de fechas, cronómetro ni series.
 
-En esta misma rama se añade rendimiento percibido opcional (1–5), sin commit para
-revisión. Puede registrarse al crear una sesión o modificarse/quitarse en su
+Rendimiento percibido opcional (1–5) guardado localmente en `5ee2893`, sin push. Puede registrarse al crear una sesión o modificarse/quitarse en su
 detalle. El dashboard muestra media y número de sesiones valoradas para cada
 deporte. Room pasa a versión 2 con migración que conserva las sesiones antiguas
 sin valoración. No se interpreta como intensidad ni se infieren valores ausentes.
+
+Por petición del usuario, se amplía Entrenar con agenda y estados explícitos:
+programadas, activas e historial. Creación guiada en tres pasos, fecha/hora local,
+inicio y finalización manuales. Solo se valoran sesiones finalizadas; las métricas
+y la gráfica del dashboard excluyen sesiones pendientes. Room versión 3 migra los
+registros anteriores como completados, conservando sus valoraciones. Este bloque
+queda sin commit para revisión. No incluye recordatorios ni notificaciones.
 
 El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La ejecución
 guiada y las series llegarán en la fase 8; después se conectarán métricas reales al

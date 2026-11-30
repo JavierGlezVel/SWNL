@@ -23,6 +23,20 @@ class DashboardActivityTest {
         assertEquals("Sin valoraciones", DashboardActivityState(loading = false).performanceSummary)
     }
 
+    @Test fun plannedAndActiveSessionsAreExcludedFromTotalsAndChart() {
+        val completed = session(1).copy(perceivedPerformance = 4)
+        val state = DashboardActivityState(loading = false, sessions = listOf(
+            completed, session(2).copy(status = TrainingStatus.ACTIVE), session(3).copy(status = TrainingStatus.SCHEDULED),
+        ))
+        assertEquals("1", state.metricValue(DashboardMetric.SESSIONS))
+        assertEquals(600L, state.totalSeconds)
+        assertEquals(completed, state.latest)
+        assertEquals(listOf(completed), state.chartSessions)
+        assertEquals("4,0 / 5 · 1 valorada", state.performanceSummary)
+        val many = DashboardActivityState(loading = false, sessions = (1..12).reversed().map { session(it).copy(perceivedPerformance = 3) })
+        assertEquals((3..12).map { session(it).id }, many.chartSessions.map { it.id })
+    }
+
     @Test fun totalsAndLatestReflectInsertionsAndDeletionsForSelectedSport() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
