@@ -16,9 +16,9 @@ class DashboardContentTest {
         val all = SportType.entries.map { dashboardContent(profile.copy(sport = it)) }
         assertEquals(SportType.entries.size, all.map { it.metrics }.distinct().size)
         all.forEach {
-            assertEquals(3, it.metrics.size)
+            assertTrue(DashboardMetric.SESSIONS in it.metrics)
+            assertTrue(DashboardMetric.DURATION in it.metrics || DashboardMetric.MINUTES in it.metrics)
             assertEquals(it.metrics.size, it.metrics.distinct().size)
-            assertTrue(it.activityDescription.contains("próximamente"))
         }
         assertTrue(DashboardMetric.VOLUME in all[0].metrics)
         assertTrue(DashboardMetric.PACE in dashboardContent(profile.copy(sport = SportType.RUNNING)).metrics)

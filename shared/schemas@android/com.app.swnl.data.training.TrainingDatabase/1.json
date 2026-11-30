@@ -2,21 +2,21 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "aa9d351f549420519cb4a68c022b9fb9",
+    "identityHash": "b667b241c94076f36bfa56499de88b69",
     "entities": [
       {
         "tableName": "training_sessions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` TEXT NOT NULL, `sport` TEXT NOT NULL, `title` TEXT NOT NULL, `durationMinutes` INTEGER NOT NULL, `recordedAtEpochMillis` INTEGER NOT NULL, `distanceMeters` INTEGER, `effort` INTEGER, `notes` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`userId` TEXT NOT NULL, `id` TEXT NOT NULL, `sport` TEXT NOT NULL, `title` TEXT NOT NULL, `startedAtEpochMillis` INTEGER NOT NULL, `durationSeconds` INTEGER NOT NULL, `notes` TEXT NOT NULL, PRIMARY KEY(`userId`, `id`))",
         "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
           {
             "fieldPath": "userId",
             "columnName": "userId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -33,26 +33,16 @@
             "notNull": true
           },
           {
-            "fieldPath": "durationMinutes",
-            "columnName": "durationMinutes",
+            "fieldPath": "startedAtEpochMillis",
+            "columnName": "startedAtEpochMillis",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "recordedAtEpochMillis",
-            "columnName": "recordedAtEpochMillis",
+            "fieldPath": "durationSeconds",
+            "columnName": "durationSeconds",
             "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "distanceMeters",
-            "columnName": "distanceMeters",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "effort",
-            "columnName": "effort",
-            "affinity": "INTEGER"
           },
           {
             "fieldPath": "notes",
@@ -62,28 +52,30 @@
           }
         ],
         "primaryKey": {
-          "autoGenerate": true,
+          "autoGenerate": false,
           "columnNames": [
+            "userId",
             "id"
           ]
         },
         "indices": [
           {
-            "name": "index_training_sessions_userId_sport",
+            "name": "index_training_sessions_userId_sport_startedAtEpochMillis",
             "unique": false,
             "columnNames": [
               "userId",
-              "sport"
+              "sport",
+              "startedAtEpochMillis"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_training_sessions_userId_sport` ON `${TABLE_NAME}` (`userId`, `sport`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_training_sessions_userId_sport_startedAtEpochMillis` ON `${TABLE_NAME}` (`userId`, `sport`, `startedAtEpochMillis`)"
           }
         ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'aa9d351f549420519cb4a68c022b9fb9')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b667b241c94076f36bfa56499de88b69')"
     ]
   }
 }

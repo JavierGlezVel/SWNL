@@ -1,52 +1,44 @@
 package com.app.swnl.domain.model
 
-data class GymExercise(
-    val name: String,
-    val sets: Int,
-    val reps: Int,
-    val weightKg: Double
-) {
-    init {
-        require(name.isNotBlank() && name.length <= 100)
-        require(sets in 1..30)
-        require(reps in 1..200)
-        require(weightKg.isFinite() && weightKg in 0.0..1000.0)
-    }
-
-    val volumeKg: Double get() = sets * reps * weightKg
-}
-
-data class TrainingDraft(
+/** A planned, active or completed session. Times use UTC epoch milliseconds and durations use seconds. */
+data class TrainingSession(
+    val id: String,
     val sport: SportType,
     val title: String,
-    val durationMinutes: Int,
-    val recordedAtEpochMillis: Long,
+    val startedAtEpochMillis: Long,
+    val durationSeconds: Long,
+    val notes: String = "",
+    val perceivedPerformance: Int? = null,
+    val status: TrainingStatus = TrainingStatus.COMPLETED,
     val distanceMeters: Int? = null,
     val effort: Int? = null,
-    val notes: String = "",
-    val gymExercises: List<GymExercise> = emptyList()
+    val gymExercises: List<GymExercise> = emptyList(),
 ) {
-    init {
-        require(title.isNotBlank() && title.length <= 100)
-        require(durationMinutes in 1..1440)
-        require(recordedAtEpochMillis > 0)
-        require(notes.length <= 500)
-        if (sport == SportType.RUNNING) {
-            require(distanceMeters != null && distanceMeters > 0)
-        } else {
-            require(distanceMeters == null)
-        }
-        require(effort == null || effort in 1..10)
-        require(gymExercises.size <= 50)
-        require(sport == SportType.GYM || gymExercises.isEmpty())
-    }
-
-    fun averagePaceSeconds(): Double? {
-        val distance = distanceMeters ?: return null
-        return durationMinutes * 60.0 / (distance / 1000.0)
-    }
-
     val volumeKg: Double get() = gymExercises.sumOf { it.volumeKg }
+    fun averagePaceSeconds(): Double? = distanceMeters?.let { durationSeconds / (it / 1000.0) }
+    init {
+        require(distanceMeters == null || (sport == SportType.RUNNING && distanceMeters in 1..1_000_000))
+        require(effort == null || effort in 1..10)
+        require(gymExercises.size <= 50 && (sport == SportType.GYM || gymExercises.isEmpty()))
+        require(status == TrainingStatus.COMPLETED || (distanceMeters == null && effort == null && gymExercises.isEmpty())) {
+            "Registra los resultados después de finalizar la sesión."
+        }
+
+        require(status == TrainingStatus.COMPLETED || perceivedPerformance == null) { "Finaliza la sesión antes de valorarla." }
+        require(perceivedPerformance == null || perceivedPerformance in 1..5) { "La valoración debe estar entre 1 y 5." }
+        require(UUID_PATTERN.matches(id)) { "Identificador de sesión no válido." }
+        require(title.isNotBlank() && title.length <= 120) { "El título debe tener entre 1 y 120 caracteres." }
+        require(startedAtEpochMillis >= 0) { "Fecha no válida." }
+        require(durationSeconds > 0) { "La duración debe ser positiva." }
+        require(notes.length <= 2000) { "Las notas no pueden superar 2000 caracteres." }
+    }
 }
 
-data class TrainingSession(val id: Long, val training: TrainingDraft)
+internal val UUID_PATTERN = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+internal fun canonicalUuid(value: String): String {
+    require(UUID_PATTERN.matches(value)) { "Identificador no válido." }
+    return value.lowercase()
+}
+
+enum class TrainingStatus { SCHEDULED, ACTIVE, COMPLETED }

@@ -65,3 +65,25 @@ fun paceText(seconds: Double): String {
     val rounded = seconds.roundToLong()
     return "${rounded / 60}:${(rounded % 60).toString().padStart(2, '0')} min/km"
 }
+
+// Existing sessions and incomplete historical records may legitimately have no sport details.
+data class SportResults(val distanceMeters: Int?, val effort: Int?, val exercises: List<com.app.swnl.domain.model.GymExercise>)
+
+fun TrainingForm.sportResults(sport: SportType): SportResults {
+    val declaredEffort = effort.trim().takeIf { it.isNotEmpty() }?.let {
+        requireNotNull(it.toIntOrNull()?.takeIf { value -> value in 1..10 }) { "El esfuerzo debe estar entre 1 y 10." }
+    }
+    val normalized = copy(title = "Detalles", duration = "1", notes = "", effort = "")
+    val draft = when {
+        sport == SportType.RUNNING && distance.isNotBlank() -> normalized.toDraft(sport, 1)
+        sport == SportType.GYM && exercises.isNotEmpty() -> normalized.toDraft(sport, 1)
+        else -> null
+    }
+    return SportResults(draft?.distanceMeters, declaredEffort, draft?.gymExercises ?: emptyList())
+}
+
+fun com.app.swnl.domain.model.TrainingSession.detailsForm() = TrainingForm(
+    distance = distanceMeters?.let { (it / 1000.0).toString() } ?: "",
+    effort = effort?.toString() ?: "",
+    exercises = gymExercises.map { ExerciseForm(it.name, it.sets.toString(), it.reps.toString(), it.weightKg.toString()) },
+)

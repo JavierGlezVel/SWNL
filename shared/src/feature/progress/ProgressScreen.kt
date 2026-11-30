@@ -51,7 +51,7 @@ internal fun activityMetrics(totals: ActivityTotals, sport: SportType): List<Pai
     )
     SportType.RUNNING -> listOf(
         "Sesiones" to totals.sessions.toString(),
-        "Distancia" to "${numberText(totals.distanceMeters / 1000.0)} km",
+        "Distancia registrada" to (if (totals.sessions > 0 && totals.measuredRuns == 0) "Sin datos de distancia" else "${numberText(totals.distanceMeters / 1000.0)} km"),
         "Tiempo total" to "${totals.minutes} min",
         "Ritmo medio" to (totals.averagePaceSeconds?.let(::paceText) ?: "Sin datos")
     )
@@ -67,7 +67,7 @@ internal fun ActivityMetrics(totals: ActivityTotals, sport: SportType, accent: C
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         activityMetrics(totals, sport).forEach { (label, value) ->
             Card(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated)) {
+                colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated, contentColor = SwnlTextPrimary)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(label, color = accent, style = MaterialTheme.typography.titleMedium)
                     Text(value, style = MaterialTheme.typography.headlineSmall)
@@ -106,6 +106,7 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                 Text("SWNL", color = SwnlGreen, fontWeight = FontWeight.Black)
                 Text("Progreso", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                 Text(sport.title, color = accent)
+                Text("Métricas calculadas con los resultados registrados; los datos ausentes se excluyen.", style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = model::refresh, enabled = !state.loading, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Actualizar")
                 }
@@ -143,7 +144,7 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                 }
                 item {
                     Text("Historial completo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Text("${summary.history.size} sesiones · de más reciente a más antigua", color = SwnlTextSecondary)
+                    Text("${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
                     if (summary.history.isEmpty()) Text("Registra tu primer entrenamiento desde Entrenar.")
                 }
                 items(summary.history, key = { it.id }) { session ->
@@ -157,14 +158,15 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
 @OptIn(ExperimentalTime::class)
 @Composable
 private fun HistoryCard(session: TrainingSession, accent: Color) {
-    val training = session.training
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated)) {
+    val training = session
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated, contentColor = SwnlTextPrimary)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(training.title, style = MaterialTheme.typography.titleMedium, color = accent)
-            Text(Instant.fromEpochMilliseconds(training.recordedAtEpochMillis).toString().take(16).replace('T', ' ') + " UTC", color = SwnlTextSecondary, style = MaterialTheme.typography.bodySmall)
-            Text("Duración: ${training.durationMinutes} min")
+            Text(com.app.swnl.feature.training.sessionDateTime(training.startedAtEpochMillis), color = SwnlTextSecondary, style = MaterialTheme.typography.bodySmall)
+            Text("Duración: ${com.app.swnl.feature.training.durationLabel(training.durationSeconds)}")
             training.distanceMeters?.let { Text("Distancia: ${numberText(it / 1000.0)} km") }
             training.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
+            training.perceivedPerformance?.let { Text("Rendimiento percibido: $it/5") }
             training.effort?.let { Text("Esfuerzo: $it/10") }
             training.gymExercises.forEach { exercise ->
                 Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${numberText(exercise.weightKg)} kg")

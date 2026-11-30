@@ -10,6 +10,7 @@ data class ActivityTotals(
     val distanceMeters: Long,
     val volumeKg: Double?,
     val averagePaceSeconds: Double?,
+    val measuredRuns: Int,
     val averageEffort: Double?
 )
 
@@ -28,13 +29,13 @@ fun summarizeTraining(
     nowMillis: Long
 ): TrainingSummary {
     val history = sessions.filter {
-        it.training.sport == sport
-    }.sortedWith(compareByDescending<TrainingSession> { it.training.recordedAtEpochMillis }
+        it.sport == sport && it.status == TrainingStatus.COMPLETED
+    }.sortedWith(compareByDescending<TrainingSession> { it.startedAtEpochMillis }
         .thenByDescending { it.id })
     val recent = history.filter {
-        it.training.recordedAtEpochMillis in (nowMillis - SEVEN_DAYS)..nowMillis
+        it.startedAtEpochMillis in (nowMillis - SEVEN_DAYS)..nowMillis
     }
-    val records = history.flatMap { it.training.gymExercises }
+    val records = history.flatMap { it.gymExercises }
         .groupBy { it.name.trim().lowercase() }
         .values.map { exercises ->
             val best = exercises.maxBy { it.weightKg }
@@ -45,17 +46,17 @@ fun summarizeTraining(
         recent = totals(recent),
         total = totals(history),
         exerciseRecords = records,
-        fastestPaceSeconds = history.mapNotNull { it.training.averagePaceSeconds() }.minOrNull(),
-        longestDistanceMeters = history.mapNotNull { it.training.distanceMeters }.maxOrNull()
+        fastestPaceSeconds = history.mapNotNull { it.averagePaceSeconds() }.minOrNull(),
+        longestDistanceMeters = history.mapNotNull { it.distanceMeters }.maxOrNull()
     )
 }
 
 private fun totals(sessions: List<TrainingSession>): ActivityTotals {
-    val entries = sessions.map { it.training }
-    val minutes = entries.sumOf { it.durationMinutes.toLong() }
+    val entries = sessions
+    val minutes = entries.sumOf { it.durationSeconds } / 60
     val runs = entries.filter { it.distanceMeters != null }
     val distance = runs.sumOf { (it.distanceMeters ?: 0).toLong() }
-    val runningMinutes = runs.sumOf { it.durationMinutes.toLong() }
+    val runningSeconds = runs.sumOf { it.durationSeconds }
     val gym = entries.filter { it.gymExercises.isNotEmpty() }
     val efforts = entries.mapNotNull { it.effort }
     return ActivityTotals(
@@ -63,7 +64,8 @@ private fun totals(sessions: List<TrainingSession>): ActivityTotals {
         minutes = minutes,
         distanceMeters = distance,
         volumeKg = if (gym.isEmpty()) null else gym.sumOf { it.volumeKg },
-        averagePaceSeconds = if (distance == 0L) null else runningMinutes * 60.0 / (distance / 1000.0),
+        averagePaceSeconds = if (distance == 0L) null else runningSeconds.toDouble() / (distance / 1000.0),
+        measuredRuns = runs.size,
         averageEffort = if (efforts.isEmpty()) null else efforts.average()
     )
 }

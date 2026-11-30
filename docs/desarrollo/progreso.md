@@ -1,5 +1,8 @@
 # Historial, progreso e Inicio con datos reales
 
+> Este documento describe el bloque original de Alberto. Para el estado combinado
+> con agenda, edición, hora local e importación, consulta [integración](integracion-entrenamientos.md).
+
 Las secciones Inicio y Progreso consultan las sesiones de Room de la cuenta
 activa y de su deporte principal. No se añaden datos de ejemplo.
 

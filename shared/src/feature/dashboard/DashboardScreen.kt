@@ -1,235 +1,145 @@
 package com.app.swnl.feature.dashboard
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.swnl.core.components.SwnlInfoCard
-import com.app.swnl.core.design.*
+import com.app.swnl.core.design.SwnlBlue
+import com.app.swnl.core.design.SwnlBorder
+import com.app.swnl.core.design.SwnlGreen
+import com.app.swnl.core.design.SwnlOrange
+import com.app.swnl.core.design.SwnlSurfaceElevated
+import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.UserProfile
-import com.app.swnl.feature.progress.*
 
 @Composable
 fun DashboardScreen(
     profile: UserProfile,
-    userId: String,
     onOpenTraining: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenProgress: () -> Unit
-) {
-    val model = rememberProgressModel(
-        userId,
-        profile.sport
-    )
-
-    val state by model.state
-        .collectAsStateWithLifecycle()
-
-    DashboardContentView(
-        profile = profile,
-        state = state,
-        onOpenTraining = onOpenTraining,
-        onOpenProfile = onOpenProfile,
-        onOpenProgress = onOpenProgress,
-        onRefresh = model::refresh
-    )
-}
-
-@Composable
-internal fun DashboardContentView(
-    profile: UserProfile,
-    state: ProgressUiState,
-    onOpenTraining: () -> Unit,
-    onOpenProfile: () -> Unit,
-    onOpenProgress: () -> Unit,
-    onRefresh: () -> Unit
+    activity: DashboardActivityState = DashboardActivityState(),
+    onRetryActivity: () -> Unit = {},
+    onOpenProgress: () -> Unit = {},
 ) {
     val content = dashboardContent(profile)
-    val accent = sportAccent(profile.sport)
-    val summary = state.summary
+    val accent = when (profile.sport) {
+        SportType.GYM -> SwnlGreen
+        SportType.RUNNING -> SwnlBlue
+        SportType.FOOTBALL -> SwnlOrange
+    }
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
-            modifier = Modifier
-                .widthIn(max = 680.dp)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    horizontal = 22.dp,
-                    vertical = 26.dp
-                ),
-            verticalArrangement =
-                Arrangement.spacedBy(20.dp)
+            modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Column(
-                verticalArrangement =
-                    Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    "SWNL",
-                    color = SwnlGreen,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Black
-                )
-
-                Text(
-                    "Inicio",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.semantics {
-                        heading()
-                    }
-                )
-
-                Text(
-                    "Hola, ${profile.name}",
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Text(
-                    "${profile.sport.title} · ${content.focus}",
-                    color = accent,
-                    style = MaterialTheme.typography.bodyLarge
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("SWNL", color = SwnlGreen, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                Text("Inicio", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                Text("Hola, ${profile.name}", style = MaterialTheme.typography.titleLarge)
+                Text("${profile.sport.title} · ${content.focus}", color = accent, style = MaterialTheme.typography.bodyLarge)
             }
 
             SwnlInfoCard(
                 title = "Tu objetivo",
                 value = profile.goal.title,
                 subtitle = profile.goal.description,
-                accentColor = accent
+                accentColor = accent,
             )
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = SwnlSurfaceElevated
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    accent.copy(alpha = 0.5f)
-                ),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement =
-                        Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        "Último entrenamiento",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics {
-                            heading()
-                        }
-                    )
+            DashboardActivityCard(activity, accent, onOpenTraining, onRetryActivity)
 
-                    val latest = summary
-                        ?.history
-                        ?.firstOrNull()
-                        ?.training
-
-                    when {
-                        latest != null -> {
-                            Text(
-                                latest.title,
-                                color = accent,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-
-                            Text(
-                                "${latest.durationMinutes} minutos"
-                            )
-                        }
-
-                        summary != null -> {
-                            Text(
-                                "Todavía no has registrado entrenamientos."
-                            )
-                        }
-
-                        else -> {
-                            Text(
-                                "Actividad aún no disponible.",
-                                color = SwnlTextSecondary
-                            )
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = onOpenTraining,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                    ) {
-                        Text("Ver sección Entrenar")
-                    }
-                }
-            }
-
-            Text(
-                "Tu actividad · últimos 7 días",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics {
-                    heading()
-                }
-            )
-
-            if (summary == null) {
-                ActivityStatus(
-                    state,
-                    onRefresh
-                )
-            } else {
-                ActivityMetrics(
-                    summary.recent,
-                    profile.sport,
-                    accent
-                )
-
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Tu actividad en cifras", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 Text(
-                    "${summary.total.sessions} sesiones en total",
-                    color = SwnlTextSecondary
+                    "Sesiones finalizadas de ${profile.sport.title} en este dispositivo.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-
-                OutlinedButton(
-                    onClick = onOpenProgress,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text("Ver historial y progreso")
-                }
-
-                TextButton(
-                    onClick = onRefresh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text("Actualizar actividad")
+                // Vertical cards keep long metric names readable at large text sizes.
+                content.metrics.filter { it != DashboardMetric.PERCEIVED_PERFORMANCE }.forEach { metric ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                        colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated),
+                        border = BorderStroke(1.dp, SwnlBorder),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(metric.title, style = MaterialTheme.typography.titleMedium, color = accent)
+                            Text(activity.metricValue(metric), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
 
-            TextButton(
-                onClick = onOpenProfile,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-            ) {
+            if (!activity.loading && activity.error == null) {
+                val summary = com.app.swnl.domain.model.summarizeTraining(activity.sessions, profile.sport, kotlin.time.Clock.System.now().toEpochMilliseconds())
+                Text("Últimos 7 días", style = MaterialTheme.typography.titleLarge)
+                Text("Ventana móvil de 168 horas · sesiones finalizadas")
+                com.app.swnl.feature.progress.ActivityMetrics(summary.recent, profile.sport, accent)
+            }
+            TextButton(onClick = onOpenProgress, modifier = Modifier.fillMaxWidth()) { Text("Ver historial y marcas en Progreso") }
+            PerformanceChart(activity, accent)
+
+            TextButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Ver mi perfil deportivo")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardActivityCard(activity: DashboardActivityState, accent: Color, onOpenTraining: () -> Unit, onRetry: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = SwnlSurfaceElevated,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Última sesión", color = accent, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            when {
+                activity.loading -> Text("Cargando tu actividad…")
+                activity.error != null -> {
+                    Text(activity.error, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = onRetry) { Text("Reintentar") }
+                }
+                activity.latest == null -> Text("Todavía no has registrado sesiones de este deporte.")
+                else -> {
+                    val latest = requireNotNull(activity.latest)
+                    Text(latest.title, style = MaterialTheme.typography.titleMedium)
+                    Text("${com.app.swnl.feature.training.durationLabel(latest.durationSeconds)} · ${com.app.swnl.feature.training.sessionDateTime(latest.startedAtEpochMillis)}")
+                }
+            }
+            Button(onClick = onOpenTraining, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = com.app.swnl.core.design.SwnlBackground), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text("Ir a mis entrenamientos", fontWeight = FontWeight.Bold)
             }
         }
     }

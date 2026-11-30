@@ -1,50 +1,37 @@
-@file:OptIn(
-    kotlinx.cinterop.ExperimentalForeignApi::class
-)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package com.app.swnl.data.training
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.room3.Room
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
+internal actual fun openTrainingDatabase(path: String): TrainingDatabase = buildTrainingDatabase(
+    Room.databaseBuilder<TrainingDatabase>(name = path, factory = { TrainingDatabaseConstructor.initialize() })
+)
+
 private val trainingDatabase: TrainingDatabase by lazy {
-
-    val directory = requireNotNull(
-        NSFileManager.defaultManager.URLForDirectory(
-            directory = NSApplicationSupportDirectory,
-            inDomain = NSUserDomainMask,
-            appropriateForURL = null,
-            create = true,
-            error = null
-        )
+    val directory = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSApplicationSupportDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null,
     )
-
-    val path = requireNotNull(directory.path) +
-            "/swnl_training.db"
-
-    createTrainingDatabase(
-        Room.databaseBuilder<TrainingDatabase>(
-            name = path,
-            factory =
-                TrainingDatabaseConstructor::initialize
-        )
-    )
+    openTrainingDatabase("${requireNotNull(directory?.path)}/$trainingDatabaseFile")
 }
 
 @Composable
-actual fun rememberTrainingRepository(
-    userId: String
-): TrainingRepository {
+internal actual fun rememberTrainingDatabase(): TrainingDatabase = trainingDatabase
 
-    return remember(userId) {
-
-        RoomTrainingRepository(
-            dao = trainingDatabase.trainingDao(),
-            userId = userId
-        )
-    }
+@Composable
+internal actual fun rememberLegacyTrainingPath(): String? {
+    val directory = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSApplicationSupportDirectory, inDomain = NSUserDomainMask,
+        appropriateForURL = null, create = false, error = null,
+    )?.path ?: return null
+    val path = "$directory/swnl_training.db"
+    return path.takeIf { NSFileManager.defaultManager.fileExistsAtPath(it) }
 }

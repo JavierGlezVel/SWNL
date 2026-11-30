@@ -1,5 +1,8 @@
 # Registro local de entrenamientos
 
+> Este documento describe el bloque original de Alberto. Para el estado combinado
+> con agenda, edición, hora local e importación, consulta [integración](integracion-entrenamientos.md).
+
 Bloque posterior a la base de Room y DataStore. La pantalla Entrenar usa el deporte
 principal y el UUID de la cuenta autenticada para guardar y consultar sesiones.
 

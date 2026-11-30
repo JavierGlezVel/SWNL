@@ -3,9 +3,10 @@ product:
   platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
 dependencies:
+  - org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat
+  - androidx.datastore:datastore-preferences-core:1.2.1
   - androidx.room3:room3-runtime:3.0.3
   - androidx.sqlite:sqlite-bundled:2.7.1
-  - androidx.datastore:datastore-preferences-core:1.2.1
   - io.github.jan-tennert.supabase:auth-kt:3.9.0
   - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
   - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0
@@ -61,3 +62,7 @@ settings@iosSimulatorArm64:
     ksp:
       processorOptions:
         room.schemaLocation: ./schemas@iosSimulatorArm64
+
+# Supplies host-native SQLite libraries for local Android JVM tests only.
+test-dependencies@android:
+  - androidx.sqlite:sqlite-bundled-jvm:2.7.1

@@ -1,64 +1,62 @@
 package com.app.swnl.data.training
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.room3.ConstructedBy
-import androidx.room3.Dao
+import androidx.room3.migration.Migration
+import androidx.sqlite.execSQL
 import androidx.room3.Database
-import androidx.room3.Entity
-import androidx.room3.Index
-import androidx.room3.Insert
-import androidx.room3.PrimaryKey
-import androidx.room3.Query
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import androidx.room3.migration.Migration
-import androidx.sqlite.async.executeSQL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.app.swnl.domain.repository.TrainingRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
-@Entity(tableName = "training_sessions", indices = [Index(value = ["userId", "sport"])])
-data class TrainingEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val userId: String,
-    val sport: String,
-    val title: String,
-    val durationMinutes: Int,
-    val recordedAtEpochMillis: Long,
-    val distanceMeters: Int?,
-    val effort: Int?,
-    val notes: String,
-    val gymExercisesJson: String? = null
-)
-
-@Dao
-interface TrainingDao {
-    @Insert
-    suspend fun insert(training: TrainingEntity): Long
-
-    @Query("""
-        SELECT * FROM training_sessions
-        WHERE userId = :userId AND sport = :sport
-        ORDER BY recordedAtEpochMillis DESC, id DESC
-    """)
-    suspend fun getSessions(userId: String, sport: String): List<TrainingEntity>
-}
-
-@Database(entities = [TrainingEntity::class], version = 2, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class], version = 4, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
-abstract class TrainingDatabase : RoomDatabase() {
-    abstract fun trainingDao(): TrainingDao
+internal abstract class TrainingDatabase : RoomDatabase() {
+    abstract fun sessions(): TrainingDao
 }
 
 @Suppress("KotlinNoActualForExpect")
-expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<TrainingDatabase> {
+internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<TrainingDatabase> {
     override fun initialize(): TrainingDatabase
 }
 
-// The original sessions are preserved; old sessions have no exercise detail.
-internal val trainingMigration1To2 = Migration(1, 2) { connection ->
-    connection.executeSQL("ALTER TABLE training_sessions ADD COLUMN gymExercisesJson TEXT")
+internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4)
+    .setDriver(BundledSQLiteDriver())
+    .setQueryCoroutineContext(Dispatchers.IO)
+    .build()
+
+internal const val trainingDatabaseFile = "training.db"
+internal expect fun openTrainingDatabase(path: String): TrainingDatabase
+
+@Composable
+internal expect fun rememberTrainingDatabase(): TrainingDatabase
+
+@Composable
+fun rememberTrainingRepository(userId: String): TrainingRepository {
+    val database = rememberTrainingDatabase()
+    val legacyPath = rememberLegacyTrainingPath()
+    return remember(database, userId, legacyPath) { RoomTrainingRepository(database.sessions(), userId, legacyPath) }
 }
 
-internal fun createTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase {
-    return builder.setDriver(BundledSQLiteDriver())
-        .addMigrations(trainingMigration1To2)
-        .build()
+internal val trainingMigration1To2 = Migration(1, 2) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN perceivedPerformance INTEGER")
+}
+
+internal val trainingMigration2To3 = Migration(2, 3) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN status TEXT NOT NULL DEFAULT 'COMPLETED'")
+}
+
+@Composable
+internal expect fun rememberLegacyTrainingPath(): String?
+
+internal val trainingMigration3To4 = Migration(3, 4) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN distanceMeters INTEGER")
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN effort INTEGER")
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN gymExercisesJson TEXT")
+    connection.execSQL("CREATE TABLE IF NOT EXISTS legacy_training_imports (userId TEXT NOT NULL, PRIMARY KEY(userId))")
 }

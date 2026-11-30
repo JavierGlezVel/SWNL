@@ -1,200 +1,89 @@
 package com.app.swnl.training
 
 import com.app.swnl.data.training.RoomTrainingRepository
-import com.app.swnl.data.training.TrainingDao
-import com.app.swnl.data.training.TrainingEntity
+import com.app.swnl.data.training.TrainingDatabase
+import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.SportType
-import com.app.swnl.domain.model.TrainingDraft
+import com.app.swnl.domain.model.TrainingSession
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.*
+
+internal expect fun testTrainingDatabase(): TrainingDatabase
 
 class TrainingRepositoryTest {
-
-    private val userA =
-        "11111111-1111-1111-1111-111111111111"
-
-    private val userB =
-        "22222222-2222-2222-2222-222222222222"
-
-    private val gymTraining = TrainingDraft(
+    private val ownerA = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    private val ownerB = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+    private val session = TrainingSession(
+        id = "cccccccc-cccc-cccc-cccc-cccccccccccc",
         sport = SportType.GYM,
-        title = "Entrenamiento de fuerza",
-        durationMinutes = 60,
-        recordedAtEpochMillis = 1000L
+        title = "Fuerza",
+        startedAtEpochMillis = 1_700_000_000_000,
+        durationSeconds = 3600,
+        notes = "Sesión de prueba",
     )
 
-    private val runningTraining = TrainingDraft(
-        sport = SportType.RUNNING,
-        title = "Carrera de 5 km",
-        durationMinutes = 25,
-        recordedAtEpochMillis = 2000L,
-        distanceMeters = 5000
-    )
-
-    @Test
-    fun runningPaceIsCalculatedCorrectly() {
-
-        assertEquals(
-            300.0,
-            runningTraining.averagePaceSeconds()
-        )
+    @Test fun invalidSessionsAreRejectedBeforeWriting() {
+        assertFailsWith<IllegalArgumentException> { session.copy(status = TrainingStatus.ACTIVE, perceivedPerformance = 4) }
+        assertFailsWith<IllegalArgumentException> { session.copy(status = TrainingStatus.SCHEDULED, perceivedPerformance = 4) }
+        assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 0) }
+        assertFailsWith<IllegalArgumentException> { session.copy(perceivedPerformance = 6) }
+        assertFailsWith<IllegalArgumentException> { session.copy(id = "invalid") }
+        assertFailsWith<IllegalArgumentException> { session.copy(title = "   ") }
+        assertFailsWith<IllegalArgumentException> { session.copy(title = "a".repeat(121)) }
+        assertFailsWith<IllegalArgumentException> { session.copy(durationSeconds = 0) }
+        assertFailsWith<IllegalArgumentException> { session.copy(startedAtEpochMillis = -1) }
+        assertFailsWith<IllegalArgumentException> { session.copy(notes = "a".repeat(2001)) }
     }
 
-    @Test
-    fun invalidDurationIsRejected() {
-
-        assertFailsWith<IllegalArgumentException> {
-            gymTraining.copy(
-                durationMinutes = 0
-            )
-        }
+    @Test fun accountsCannotReadChangeOrDeleteEachOthersSessions() = runTest {
+        val database = testTrainingDatabase()
+        try {
+            val first = RoomTrainingRepository(database.sessions(), ownerA)
+            val second = RoomTrainingRepository(database.sessions(), ownerB)
+            first.save(session)
+            assertNull(second.find(session.id))
+            assertFalse(second.delete(session.id))
+            // Same session UUID in another account must not overwrite the first account.
+            second.save(session.copy(title = "Otra cuenta"))
+            assertEquals("Fuerza", first.find(session.id)?.title)
+            assertEquals("Otra cuenta", second.find(session.id)?.title)
+            assertTrue(second.delete(session.id))
+            assertNotNull(first.find(session.id))
+            assertTrue(second.observe(SportType.GYM).first().isEmpty())
+        } finally { database.close() }
     }
 
-    @Test
-    fun invalidDistanceIsRejected() {
-
-        assertFailsWith<IllegalArgumentException> {
-            runningTraining.copy(
-                distanceMeters = 0
-            )
-        }
-
-        assertFailsWith<IllegalArgumentException> {
-            runningTraining.copy(
-                distanceMeters = null
-            )
-        }
-
-        assertFailsWith<IllegalArgumentException> {
-            gymTraining.copy(
-                distanceMeters = 5000
-            )
-        }
+    @Test fun observationFiltersSportAndSortsMostRecentFirst() = runTest {
+        val database = testTrainingDatabase()
+        try {
+            val repository = RoomTrainingRepository(database.sessions(), ownerA)
+            repository.save(session)
+            val newest = session.copy(id = "dddddddd-dddd-dddd-dddd-dddddddddddd", startedAtEpochMillis = session.startedAtEpochMillis + 1000)
+            repository.save(newest)
+            repository.save(session.copy(id = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", sport = SportType.RUNNING))
+            assertEquals(listOf(newest, session), repository.observe(SportType.GYM).first())
+            assertEquals(1, repository.observe(SportType.RUNNING).first().size)
+            assertTrue(repository.observe(SportType.FOOTBALL).first().isEmpty())
+            val changed = async { repository.observe(SportType.GYM).first { it.size == 1 } }
+            repository.delete(newest.id)
+            assertEquals(listOf(session), changed.await())
+        } finally { database.close() }
     }
 
-    @Test
-    fun trainingCanBeSavedAndRecovered() = runTest {
-
-        val dao = FakeTrainingDao()
-
-        val repository = RoomTrainingRepository(
-            dao,
-            userA
-        )
-
-        val id = repository.save(gymTraining)
-
-        val sessions = repository.getSessions(
-            SportType.GYM
-        )
-
-        assertEquals(1, sessions.size)
-
-        assertEquals(
-            id,
-            sessions.first().id
-        )
-
-        assertEquals(
-            gymTraining,
-            sessions.first().training
-        )
-    }
-
-    @Test
-    fun accountsAndSportsRemainSeparate() = runTest {
-
-        val dao = FakeTrainingDao()
-
-        val first = RoomTrainingRepository(
-            dao,
-            userA
-        )
-
-        val second = RoomTrainingRepository(
-            dao,
-            userB
-        )
-
-        first.save(gymTraining)
-
-        assertTrue(
-            second.getSessions(
-                SportType.GYM
-            ).isEmpty()
-        )
-
-        first.save(runningTraining)
-        second.save(gymTraining)
-
-        assertEquals(
-            1,
-            first.getSessions(
-                SportType.GYM
-            ).size
-        )
-
-        assertEquals(
-            1,
-            first.getSessions(
-                SportType.RUNNING
-            ).size
-        )
-
-        assertTrue(
-            second.getSessions(
-                SportType.RUNNING
-            ).isEmpty()
-        )
-
-        assertEquals(
-            1,
-            second.getSessions(
-                SportType.GYM
-            ).size
-        )
-    }
-}
-
-private class FakeTrainingDao : TrainingDao {
-
-    private val sessions =
-        mutableListOf<TrainingEntity>()
-
-    private var nextId = 1L
-
-    override suspend fun insert(
-        training: TrainingEntity
-    ): Long {
-
-        val id = nextId++
-
-        sessions.add(
-            training.copy(id = id)
-        )
-
-        return id
-    }
-
-    override suspend fun getSessions(
-        userId: String,
-        sport: String
-    ): List<TrainingEntity> {
-
-        return sessions
-            .filter {
-                it.userId == userId &&
-                        it.sport == sport
-            }
-            .sortedWith(
-                compareByDescending<TrainingEntity> {
-                    it.recordedAtEpochMillis
-                }.thenByDescending {
-                    it.id
-                }
-            )
+    @Test fun savingAgainUpdatesOneSessionAndNormalizesIdentifiers() = runTest {
+        val database = testTrainingDatabase()
+        try {
+            val repository = RoomTrainingRepository(database.sessions(), ownerA.uppercase())
+            repository.save(session.copy(id = session.id.uppercase(), title = "  Fuerza  "))
+            repository.save(session.copy(durationSeconds = 1800))
+            assertEquals(session.copy(durationSeconds = 1800), repository.find(session.id.uppercase()))
+            assertEquals(1, repository.observe(SportType.GYM).first().size)
+            assertTrue(repository.delete(session.id))
+            assertFalse(repository.delete(session.id))
+            assertFailsWith<IllegalArgumentException> { repository.find("invalid") }
+            assertFailsWith<IllegalArgumentException> { RoomTrainingRepository(database.sessions(), "") }
+        } finally { database.close() }
     }
 }

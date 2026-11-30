@@ -434,7 +434,17 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
-Revisado el 28 de noviembre de 2026.
+Revisado el 30 de noviembre de 2026.
+
+**Integración combinada validada localmente:** `origin/develop` incluye el trabajo de Alberto
+(PR #15, `255f90c`): registros específicos por deporte, ejercicios, métricas y
+Progreso. La rama local conserva la agenda, estados y gráfica de Javier
+(`072c88b`). Ambos trabajos están combinados, con importación de ambas bases y
+92 pruebas Android superadas. El usuario autoriza commit y PR a `develop`,
+condicionada a superar Gitflow, Android e iOS en CI. Ver
+[integración de entrenamientos](docs/desarrollo/integracion-entrenamientos.md).
+Los apartados siguientes describen la evolución previa; el documento de
+integración recoge el alcance combinado actual.
 
 - Fases 0–1: alcance para gimnasio, running y fútbol, arquitectura y navegación.
 - Fase 2: sistema visual inicial (PR #7–8) y ampliación de Alberto (PR #10).
@@ -450,18 +460,44 @@ Revisado el 28 de noviembre de 2026.
   perfil y accesos a Entrenar/Perfil. Las métricas muestran su indisponibilidad;
   no se inventan sesiones, ritmos ni porcentajes de progreso.
 
-- Fase 6: primer incremento en `features/preferencias-unidades`, sin commit para
-  revisión. DataStore guarda unidades por cuenta; Perfil permite presentar altura
+- Fase 6: preferencias de unidades integradas por PR #14 (merge `11cc0b1`).
+  DataStore guarda unidades por cuenta; Perfil permite presentar altura
   y peso en cm/kg o in/lb. El perfil conserva sus valores originales en cm/kg y
   sigue en su almacenamiento seguro actual. El onboarding y el deporte no se
   duplican en DataStore.
 
-El siguiente incremento es Room para datos estructurados de actividad, seguido
-del módulo de gimnasio (fase 7). Cuando existan registros, se conectarán las
-métricas y resúmenes reales al dashboard. Estas partes de la fase 5 siguen
-pendientes.
+- Fase 6: base Room de sesiones en `features/persistencia-entrenamientos`,
+  guardada en el commit local `2c6e3cf` (sin push). Incluye guardar, consultar por deporte, actualizar y
+  borrar por cuenta; esquema inicial versionado y pruebas con SQLite real.
+  Se está añadiendo en la misma rama un diario con listado, registro básico y
+  detalle con borrado confirmado. Estas pantallas están guardadas en el commit local `ca8d3ed`, sin push.
+  El dashboard se conecta ahora al diario: última sesión, sesiones y duración
+  total por deporte y cuenta. Dashboard guardado en el commit local `73b6252`, sin push.
 
-Consultar [preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
+Por petición del usuario se adelanta la captura básica de sesiones terminadas:
+título, duración en minutos y notas, para el deporte del perfil. El inicio se
+calcula restando la duración al momento de guardado; las fechas se muestran en UTC.
+No incluye edición de fechas, cronómetro ni series.
+
+Rendimiento percibido opcional (1–5) guardado localmente en `5ee2893`, sin push. Puede registrarse al crear una sesión o modificarse/quitarse en su
+detalle. El dashboard muestra media y número de sesiones valoradas para cada
+deporte. Room pasa a versión 2 con migración que conserva las sesiones antiguas
+sin valoración. No se interpreta como intensidad ni se infieren valores ausentes.
+
+Por petición del usuario, se amplía Entrenar con agenda y estados explícitos:
+programadas, activas e historial. Creación guiada en tres pasos, fecha/hora local,
+inicio y finalización manuales. Solo se valoran sesiones finalizadas; las métricas
+y la gráfica del dashboard excluyen sesiones pendientes. Room versión 3 migra los
+registros anteriores como completados, conservando sus valoraciones. Este bloque
+queda sin commit para revisión. No incluye recordatorios ni notificaciones.
+
+El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La ejecución
+guiada y las series llegarán en la fase 8; después se conectarán métricas reales al
+dashboard. La base de datos se ampliará mediante migraciones para conservar las
+sesiones existentes. Estas partes de la fase 5 siguen pendientes.
+
+Consultar [persistencia de entrenamientos](docs/desarrollo/persistencia-entrenamientos.md),
+[preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
 [dashboard](docs/desarrollo/dashboard.md),
 [onboarding](docs/desarrollo/onboarding.md) y
 [entorno local](docs/desarrollo/supabase-local.md).

@@ -7,10 +7,10 @@ class TrainingSummaryTest {
     private val day = 86_400_000L
     private val now = 20 * day
 
-    private fun run(id: Long, time: Long, minutes: Int, meters: Int) = TrainingSession(id,
+    private fun run(id: Long, time: Long, minutes: Int, meters: Int) = trainingSessionFromDraft(id,
         TrainingDraft(SportType.RUNNING, "Carrera", minutes, time, distanceMeters = meters))
 
-    private fun gym(id: Long, time: Long, exercises: List<GymExercise>) = TrainingSession(id,
+    private fun gym(id: Long, time: Long, exercises: List<GymExercise>) = trainingSessionFromDraft(id,
         TrainingDraft(SportType.GYM, "Fuerza", 60, time, gymExercises = exercises))
 
     @Test fun emptyHistoryDoesNotInventMetrics() {
@@ -59,12 +59,25 @@ class TrainingSummaryTest {
     }
 
     @Test fun footballEffortIgnoresMissingValuesAndHistoryFiltersSport() {
-        val first = TrainingSession(1, TrainingDraft(SportType.FOOTBALL, "Técnica", 90, now, effort = 8))
-        val second = TrainingSession(2, TrainingDraft(SportType.FOOTBALL, "Física", 60, now - day, effort = 6))
-        val third = TrainingSession(3, TrainingDraft(SportType.FOOTBALL, "Partido", 90, now))
+        val first = trainingSessionFromDraft(1, TrainingDraft(SportType.FOOTBALL, "Técnica", 90, now, effort = 8))
+        val second = trainingSessionFromDraft(2, TrainingDraft(SportType.FOOTBALL, "Física", 60, now - day, effort = 6))
+        val third = trainingSessionFromDraft(3, TrainingDraft(SportType.FOOTBALL, "Partido", 90, now))
         val summary = summarizeTraining(listOf(second, first, third, run(4, now, 25, 5000)), SportType.FOOTBALL, now)
-        assertEquals(listOf(3L, 1L, 2L), summary.history.map { it.id })
+        assertEquals(listOf(3L, 1L, 2L).map(::legacyTrainingId), summary.history.map { it.id })
         assertEquals(240L, summary.total.minutes)
         assertEquals(7.0, summary.total.averageEffort)
+    }
+}
+
+class CombinedTrainingSummaryTest {
+    @Test fun pendingSessionsAndMissingDistancesDoNotInventResults() {
+        val completed = TrainingSession("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", SportType.RUNNING, "Carrera antigua", 1000, 1800)
+        val active = completed.copy(id = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", status = TrainingStatus.ACTIVE)
+        val planned = completed.copy(id = "cccccccc-cccc-cccc-cccc-cccccccccccc", status = TrainingStatus.SCHEDULED)
+        val summary = summarizeTraining(listOf(completed, active, planned), SportType.RUNNING, 10000)
+        assertEquals(1, summary.total.sessions)
+        assertEquals(0, summary.total.measuredRuns)
+        assertNull(summary.total.averagePaceSeconds)
+        assertNull(summary.total.averageEffort)
     }
 }

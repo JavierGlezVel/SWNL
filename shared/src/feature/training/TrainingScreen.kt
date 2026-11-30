@@ -1,165 +1,235 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.app.swnl.feature.training
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.app.swnl.core.design.*
-import com.app.swnl.data.training.rememberTrainingRepository
 import com.app.swnl.domain.model.SportType
-import com.app.swnl.domain.model.UserProfile
+import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.TrainingSession
-import kotlin.time.Clock
+import com.app.swnl.core.design.SwnlSurfaceElevated
+import kotlinx.datetime.*
 import kotlin.time.Instant
-import kotlin.time.ExperimentalTime
+import kotlin.time.Clock
 
-@Composable
-fun TrainingScreen(profile: UserProfile, userId: String) {
-    val repository = rememberTrainingRepository(userId)
-    val model = viewModel<TrainingViewModel>(key = "training-$userId-${profile.sport.name}") {
-        TrainingViewModel(repository, profile.sport)
-    }
-    val state by model.state.collectAsStateWithLifecycle()
-    TrainingContent(profile.sport, state, model)
+private val TrainingStatus.label: String get() = when (this) {
+    TrainingStatus.ACTIVE -> "Activas"
+    TrainingStatus.SCHEDULED -> "Programadas"
+    TrainingStatus.COMPLETED -> "Historial"
 }
 
-@OptIn(ExperimentalTime::class)
 @Composable
-private fun TrainingContent(sport: SportType, state: TrainingUiState, model: TrainingViewModel) {
-    val accent = when (sport) {
-        SportType.GYM -> SwnlGreen
-        SportType.RUNNING -> SwnlBlue
-        SportType.FOOTBALL -> SwnlOrange
-    }
-    val form = state.form
-    val enabled = !state.busy
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth()
-                .verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text("SWNL", color = SwnlGreen, fontWeight = FontWeight.Black)
-            Text(sport.title.uppercase(), color = accent, style = MaterialTheme.typography.labelLarge)
-            Text(when (sport) {
-                SportType.GYM -> "Registra tu entrenamiento"
-                SportType.RUNNING -> "Registra tu carrera"
-                SportType.FOOTBALL -> "Registra tu sesión"
-            }, style = MaterialTheme.typography.headlineLarge)
-            Text("Anota lo que has realizado hoy. Los registros se guardan en este dispositivo.", color = SwnlTextSecondary)
+fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingState) {
+    var confirmDelete by rememberSaveable(state.selected?.id) { mutableStateOf(false) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    var confirmFinish by rememberSaveable(state.selected?.id) { mutableStateOf(false) }
+    var category by rememberSaveable { mutableStateOf(TrainingStatus.ACTIVE) }
+    var step by rememberSaveable(state.creating) { mutableStateOf(0) }
+    var pickDate by rememberSaveable { mutableStateOf(false) }
+    var pickTime by rememberSaveable { mutableStateOf(false) }
+    val scheduledAt = state.scheduledAt ?: Clock.System.now().toEpochMilliseconds()
+    val local = Instant.fromEpochMilliseconds(scheduledAt).toLocalDateTime(TimeZone.currentSystemDefault())
 
-            if (sport == SportType.GYM) {
-                Text("Plantillas de ejercicios", style = MaterialTheme.typography.titleMedium)
-                Text("Si eliges una plantilla, sustituirá los ejercicios del formulario. También puedes escribir los tuyos.", style = MaterialTheme.typography.bodySmall, color = SwnlTextSecondary)
-                gymTemplates.forEach { template ->
-                    OutlinedButton(onClick = {
-                        model.edit(form.copy(title = template.title, exercises = template.exercises.map { ExerciseForm(name = it) }))
-                    }, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Text(template.title)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().imePadding(),
+        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Text(if (state.creating) "Prepara tu sesión" else if (state.selected != null) "Tu sesión" else "Entrenar", style = MaterialTheme.typography.headlineLarge)
+            Text(sport.title, color = MaterialTheme.colorScheme.primary)
+        }
+        when {
+            state.creating -> {
+                item {
+                    Text("Paso ${step + 1} de 3", color = MaterialTheme.colorScheme.primary)
+                    LinearProgressIndicator(progress = { (step + 1) / 3f }, modifier = Modifier.fillMaxWidth())
+                }
+                when (step) {
+                    0 -> item {
+                        if (sport == SportType.FOOTBALL) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("Física", "Técnica", "Táctica", "Partido").forEach { type ->
+                                FilterChip(selected = state.title == type, onClick = { model.edit(title = type) }, label = { Text(type) })
+                            }
+                        }
+                        Text("¿Qué vas a entrenar?", style = MaterialTheme.typography.titleLarge)
+                        Text("Pon un nombre que te ayude a reconocer esta sesión.")
+                        OutlinedTextField(state.title, { model.edit(title = it) }, label = { Text("Nombre de la sesión") }, enabled = !state.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    }
+                    1 -> {
+                        if (state.mode == CreationMode.SCHEDULE) item {
+                            Text("Reserva tu momento", style = MaterialTheme.typography.titleLarge)
+                            Text("Hora local · ${TimeZone.currentSystemDefault().id}")
+                            OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.fillMaxWidth()) { Text("Fecha · ${local.date}") }
+                            OutlinedButton(onClick = { pickTime = true }, modifier = Modifier.fillMaxWidth()) { Text("Hora · ${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}") }
+                        }
+                        item {
+                            Text(if (state.mode == CreationMode.RECORD) "¿Cuánto duró?" else "¿Cuánto tiempo tienes?", style = MaterialTheme.typography.titleLarge)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary), selected = state.minutes == minutes.toString(), onClick = { model.edit(minutes = minutes.toString()) }, label = { Text("$minutes min") })
+                                }
+                            }
+                            OutlinedTextField(state.minutes, { model.edit(minutes = it) }, label = { Text("Minutos") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    else -> item {
+                        SessionPanel {
+                            Text(state.title, style = MaterialTheme.typography.titleLarge)
+                            Text("${state.minutes} minutos")
+                            Text(when (state.mode) {
+                                CreationMode.SCHEDULE -> sessionDateTime(scheduledAt)
+                                CreationMode.START -> "Empieza ahora. Al finalizar guardaremos el tiempo real."
+                                CreationMode.RECORD -> "Sesión ya terminada. El inicio se calcula desde ahora menos su duración."
+                            })
+                        }
+                        OutlinedTextField(state.notes, { model.edit(notes = it) }, label = { Text("Añade una nota (opcional)") }, enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
+                        Text("Podrás valorar tu rendimiento cuando la sesión esté finalizada.")
+                        if (state.mode == CreationMode.RECORD) SportDetails(sport, state.details, !state.busy, model::editDetails)
                     }
                 }
+                item {
+                    if (step < 2) Button(onClick = { step++ }, enabled = if (step == 0) state.title.trim().length in 1..120 else state.minutes.toLongOrNull() in 1L..1440L, modifier = Modifier.fillMaxWidth()) { Text("Continuar") }
+                    else Button(onClick = { category = when (state.mode) { CreationMode.SCHEDULE -> TrainingStatus.SCHEDULED; CreationMode.START -> TrainingStatus.ACTIVE; CreationMode.RECORD -> TrainingStatus.COMPLETED }; model.save() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (state.busy) "Guardando…" else when (state.mode) { CreationMode.SCHEDULE -> "Programar sesión"; CreationMode.START -> "Empezar sesión"; CreationMode.RECORD -> "Guardar en historial" })
+                    }
+                    if (step > 0) TextButton(onClick = { step-- }, enabled = !state.busy) { Text("Atrás") }
+                    TextButton(onClick = { confirmDiscard = true }, enabled = !state.busy) { Text("Cancelar") }
+                }
             }
-            if (sport == SportType.FOOTBALL) {
-                Text("Tipo de sesión", style = MaterialTheme.typography.titleMedium)
-                listOf("Física", "Técnica", "Táctica", "Partido").forEach { type ->
-                    OutlinedButton(onClick = { model.edit(form.copy(title = type)) }, enabled = enabled,
-                        modifier = Modifier.fillMaxWidth()) {
-                        Text(if (form.title == type) "$type ✓" else type)
+            state.selected != null -> {
+                val session = state.selected
+                item {
+                    SessionPanel {
+                        Text(session.status.label, color = MaterialTheme.colorScheme.primary)
+                        Text(session.title, style = MaterialTheme.typography.titleLarge)
+                        Text(sessionDateTime(session.startedAtEpochMillis))
+                        Text(if (session.status == TrainingStatus.COMPLETED) "Duración: ${durationLabel(session.durationSeconds)}" else "Duración prevista: ${durationLabel(session.durationSeconds)}")
+                        Text(session.notes.ifBlank { "Sin notas" })
+                        SessionResults(session)
                     }
                 }
-            }
-            TrainingField(form.title, { model.edit(form.copy(title = it)) }, if (sport == SportType.FOOTBALL) "Tipo de sesión o nombre" else "Nombre del entrenamiento", enabled)
-            TrainingField(form.duration, { model.edit(form.copy(duration = it)) }, "Duración (minutos)", enabled, KeyboardType.Number)
-            if (sport == SportType.RUNNING) {
-                TrainingField(form.distance, { model.edit(form.copy(distance = it)) }, "Distancia (km)", enabled, KeyboardType.Decimal)
-                val km = form.distance.trim().replace(',', '.').toDoubleOrNull()
-                val minutes = form.duration.trim().toIntOrNull()
-                if (km != null && km.isFinite() && km in 0.001..1000.0 && minutes != null && minutes in 1..1440) {
-                    Text("Ritmo aproximado: ${paceText(minutes * 60.0 / km)}", color = accent)
+                when (session.status) {
+                    TrainingStatus.SCHEDULED -> item {
+                        Text("Empieza cuando estés listo. La sesión permanecerá programada hasta que la inicies.")
+                        Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Empezar ahora") }
+                    }
+                    TrainingStatus.ACTIVE -> item {
+                        Text("Sesión en curso. Finalízala para guardar su duración real y valorar tu rendimiento.")
+                        Button(onClick = { confirmFinish = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Finalizar sesión") }
+                    }
+                    TrainingStatus.COMPLETED -> item {
+                        if (state.editingDetails) {
+                            SportDetails(sport, state.details, !state.busy, model::editDetails)
+                            Button(onClick = model::saveDetails, enabled = !state.busy) { Text("Guardar resultados") }
+                            TextButton(onClick = model::cancelDetails, enabled = !state.busy) { Text("Cancelar cambios") }
+                        } else {
+                            OutlinedButton(onClick = model::openDetails, enabled = !state.busy) { Text("Registrar o editar resultados") }
+                        }
+                        Text("La valoración se guarda al seleccionarla.")
+                        PerformanceSelector(session.perceivedPerformance, !state.busy, model::saveRating)
+                    }
+                }
+                item {
+                    TextButton(onClick = { category = session.status; model.close() }, enabled = !state.busy) { Text("Volver a mis sesiones") }
+                    TextButton(onClick = { confirmDelete = true }, enabled = !state.busy) { Text("Eliminar sesión") }
                 }
             }
-            if (sport == SportType.GYM) {
-                Text("Ejercicios realizados", style = MaterialTheme.typography.titleLarge)
-                Text("Si cambias el peso o las repeticiones entre series, añade otra fila del mismo ejercicio.", color = SwnlTextSecondary, style = MaterialTheme.typography.bodySmall)
-                form.exercises.forEachIndexed { index, exercise ->
-                    Card(colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Ejercicio ${index + 1}", color = accent, style = MaterialTheme.typography.titleMedium)
-                            fun update(value: ExerciseForm) {
-                                model.edit(form.copy(exercises = form.exercises.mapIndexed { i, entry -> if (i == index) value else entry }))
-                            }
-                            TrainingField(exercise.name, { update(exercise.copy(name = it)) }, "Nombre del ejercicio", enabled)
-                            TrainingField(exercise.sets, { update(exercise.copy(sets = it)) }, "Series", enabled, KeyboardType.Number)
-                            TrainingField(exercise.reps, { update(exercise.copy(reps = it)) }, "Repeticiones por serie", enabled, KeyboardType.Number)
-                            TrainingField(exercise.weight, { update(exercise.copy(weight = it)) }, "Peso por serie (kg; 0 sin carga)", enabled, KeyboardType.Decimal)
-                            TextButton(onClick = { model.edit(form.copy(exercises = form.exercises.filterIndexed { i, _ -> i != index })) }, enabled = enabled && form.exercises.size > 1) {
-                                Text("Quitar ejercicio")
-                            }
+            else -> {
+                item {
+                    SessionPanel {
+                        Text("Tu próximo entrenamiento", style = MaterialTheme.typography.titleLarge)
+                        Text("Organiza tu agenda o empieza una sesión ahora.")
+                        Button(onClick = { model.create(CreationMode.START) }, modifier = Modifier.fillMaxWidth()) { Text("Entrenar ahora") }
+                        OutlinedButton(onClick = { model.create(CreationMode.SCHEDULE) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), modifier = Modifier.fillMaxWidth()) { Text("Programar fecha y hora") }
+                        TextButton(onClick = { model.create(CreationMode.RECORD) }) { Text("Añadir una sesión ya terminada") }
+                    }
+                }
+                item {
+                    Text("Mis sesiones", style = MaterialTheme.typography.titleLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(TrainingStatus.ACTIVE, TrainingStatus.SCHEDULED, TrainingStatus.COMPLETED).forEach { status ->
+                            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary), selected = category == status, onClick = { category = status }, label = { Text("${status.label} (${state.sessions.count { it.status == status }})") })
                         }
                     }
                 }
-                OutlinedButton(onClick = { model.edit(form.copy(exercises = form.exercises + ExerciseForm())) }, enabled = enabled && form.exercises.size < 50, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("+ Añadir ejercicio")
+                if (state.loading) item { CircularProgressIndicator() }
+                if (state.loadError != null) item {
+                    Text(state.loadError, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = model::load) { Text("Reintentar") }
+                }
+                val sessions = state.sessions.filter { it.status == category }.let { if (category == TrainingStatus.SCHEDULED) it.sortedBy { session -> session.startedAtEpochMillis } else it.sortedByDescending { session -> session.startedAtEpochMillis } }
+                if (!state.loading && state.loadError == null && sessions.isEmpty()) item {
+                    Text(when (category) { TrainingStatus.ACTIVE -> "No tienes sesiones en curso."; TrainingStatus.SCHEDULED -> "Tu agenda está libre. Programa tu próxima sesión."; TrainingStatus.COMPLETED -> "Tus sesiones finalizadas aparecerán aquí." })
+                }
+                items(sessions, key = { it.id }) { session ->
+                    OutlinedCard(onClick = { model.select(session) }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.outlinedCardColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(session.title, style = MaterialTheme.typography.titleMedium)
+                            Text(sessionDateTime(session.startedAtEpochMillis))
+                            Text(durationLabel(session.durationSeconds))
+                            Text(if (session.status == TrainingStatus.SCHEDULED && session.startedAtEpochMillis < Clock.System.now().toEpochMilliseconds()) "Pendiente de iniciar · hora prevista pasada" else "Ver sesión", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                 }
             }
-            TrainingField(form.effort, { model.edit(form.copy(effort = it)) }, "Esfuerzo (1–10, opcional)", enabled, KeyboardType.Number)
-            OutlinedTextField(value = form.notes, onValueChange = { model.edit(form.copy(notes = it)) }, label = { Text("Sensaciones u observaciones (opcional)") }, enabled = enabled, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            Button(onClick = { model.save(Clock.System.now().toEpochMilliseconds()) }, enabled = enabled && state.sessions != null,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(if (state.busy) "PROCESANDO..." else "GUARDAR ENTRENAMIENTO")
-            }
-            state.notice?.let { Text(it, color = SwnlGreen) }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (state.busy) CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = accent)
-            if (state.sessions == null && !state.busy) {
-                OutlinedButton(onClick = model::load, modifier = Modifier.fillMaxWidth()) { Text("Reintentar carga") }
-            }
-            HorizontalDivider()
-            Text("Historial de ${sport.title}", style = MaterialTheme.typography.titleLarge)
-            val sessions = state.sessions
-            if (sessions != null) {
-                Text("${sessions.size} sesiones registradas", color = SwnlTextSecondary)
-                if (sessions.isEmpty()) Text("Todavía no has guardado entrenamientos.")
-                sessions.take(10).forEach { SessionCard(it) }
-                if (sessions.size > 10) Text("Se muestran las 10 sesiones más recientes. El resto se conserva en la base de datos.", color = SwnlTextSecondary)
-            }
         }
+        if (state.actionError != null) item { Text(state.actionError, color = MaterialTheme.colorScheme.error) }
+    }
+    if (pickDate) {
+        val picker = rememberDatePickerState(initialSelectedDateMillis = pickerDate(scheduledAt))
+        DatePickerDialog(onDismissRequest = { pickDate = false }, confirmButton = {
+            TextButton(onClick = { picker.selectedDateMillis?.let { model.schedule(it, local.hour, local.minute) }; pickDate = false }) { Text("Elegir fecha") }
+        }, dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancelar") } }) { DatePicker(state = picker) }
+    }
+    if (pickTime) {
+        val picker = rememberTimePickerState(initialHour = local.hour, initialMinute = local.minute, is24Hour = true)
+        AlertDialog(onDismissRequest = { pickTime = false }, title = { Text("Hora de inicio") }, text = { TimeInput(state = picker) }, confirmButton = {
+            TextButton(onClick = { model.schedule(pickerDate(scheduledAt), picker.hour, picker.minute); pickTime = false }) { Text("Elegir hora") }
+        }, dismissButton = { TextButton(onClick = { pickTime = false }) { Text("Cancelar") } })
+    }
+    if (confirmFinish) AlertDialog(onDismissRequest = { confirmFinish = false }, title = { Text("¿Has terminado?") }, text = { Text("Guardaremos el tiempo transcurrido desde que empezaste. Después podrás valorar la sesión.") }, confirmButton = { TextButton(onClick = { confirmFinish = false; model.finish() }) { Text("Finalizar") } }, dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text("Seguir entrenando") } })
+    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("¿Eliminar esta sesión?") }, text = { Text("Esta acción no se puede deshacer.") }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.delete() }) { Text("Eliminar") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } })
+    if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false }, title = { Text("¿Descartar el borrador?") }, text = { Text("Los datos aún no se han guardado.") }, confirmButton = { TextButton(onClick = { confirmDiscard = false; model.close() }) { Text("Descartar") } }, dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Seguir editando") } })
+}
+
+internal fun durationLabel(seconds: Long): String = if (seconds < 60) "$seconds s" else "${seconds / 60} min"
+
+@Composable
+private fun SessionPanel(content: @Composable ColumnScope.() -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated, contentColor = MaterialTheme.colorScheme.onSurface), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 
 @Composable
-private fun TrainingField(value: String, onChange: (String) -> Unit, label: String, enabled: Boolean, keyboard: KeyboardType = KeyboardType.Text) {
-    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
-        enabled = enabled, keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = Modifier.fillMaxWidth())
-}
-
-@OptIn(ExperimentalTime::class)
-@Composable
-private fun SessionCard(session: TrainingSession) {
-    val training = session.training
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(training.title, style = MaterialTheme.typography.titleMedium)
-            Text(Instant.fromEpochMilliseconds(training.recordedAtEpochMillis).toString().take(16).replace('T', ' ') + " UTC", style = MaterialTheme.typography.bodySmall, color = SwnlTextSecondary)
-            Text("${training.durationMinutes} min")
-            training.distanceMeters?.let { Text("${it / 1000.0} km") }
-            training.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
-            training.effort?.let { Text("Esfuerzo: $it/10") }
-            training.gymExercises.forEach { exercise ->
-                Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${exercise.weightKg} kg")
+private fun PerformanceSelector(value: Int?, enabled: Boolean, onSelect: (Int?) -> Unit) {
+    Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Rendimiento percibido (opcional)", style = MaterialTheme.typography.titleMedium)
+        Text("¿Cómo valoras tu rendimiento? No es la intensidad del esfuerzo.")
+        listOf("Sin valorar", "1 · Muy mal", "2 · Mal", "3 · Normal", "4 · Bien", "5 · Muy bien").forEachIndexed { index, label ->
+            val rating = index.takeIf { it > 0 }
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                    selected = value == rating,
+                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.RadioButton,
+                    onClick = { onSelect(rating) },
+                ).padding(vertical = 4.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = value == rating, onClick = null, enabled = enabled)
+                Text(label, modifier = Modifier.padding(start = 8.dp))
             }
-            if (training.gymExercises.isNotEmpty()) Text("Volumen: ${training.volumeKg} kg")
-            if (training.notes.isNotBlank()) Text(training.notes, color = SwnlTextSecondary)
         }
     }
 }
