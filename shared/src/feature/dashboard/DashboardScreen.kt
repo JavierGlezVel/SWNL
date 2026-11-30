@@ -43,6 +43,7 @@ fun DashboardScreen(
     onOpenProfile: () -> Unit,
     activity: DashboardActivityState = DashboardActivityState(),
     onRetryActivity: () -> Unit = {},
+    onOpenProgress: () -> Unit = {},
 ) {
     val content = dashboardContent(profile)
     val accent = when (profile.sport) {
@@ -95,6 +96,13 @@ fun DashboardScreen(
                 }
             }
 
+            if (!activity.loading && activity.error == null) {
+                val summary = com.app.swnl.domain.model.summarizeTraining(activity.sessions, profile.sport, kotlin.time.Clock.System.now().toEpochMilliseconds())
+                Text("Últimos 7 días", style = MaterialTheme.typography.titleLarge)
+                Text("Ventana móvil de 168 horas · sesiones finalizadas")
+                com.app.swnl.feature.progress.ActivityMetrics(summary.recent, profile.sport, accent)
+            }
+            TextButton(onClick = onOpenProgress, modifier = Modifier.fillMaxWidth()) { Text("Ver historial y marcas en Progreso") }
             PerformanceChart(activity, accent)
 
             TextButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {

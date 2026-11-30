@@ -434,7 +434,17 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
-Revisado el 29 de noviembre de 2026.
+Revisado el 30 de noviembre de 2026.
+
+**Integración combinada validada localmente:** `origin/develop` incluye el trabajo de Alberto
+(PR #15, `255f90c`): registros específicos por deporte, ejercicios, métricas y
+Progreso. La rama local conserva la agenda, estados y gráfica de Javier
+(`072c88b`). Ambos trabajos están combinados, con importación de ambas bases y
+92 pruebas Android superadas. El usuario autoriza commit y PR a `develop`,
+condicionada a superar Gitflow, Android e iOS en CI. Ver
+[integración de entrenamientos](docs/desarrollo/integracion-entrenamientos.md).
+Los apartados siguientes describen la evolución previa; el documento de
+integración recoge el alcance combinado actual.
 
 - Fases 0–1: alcance para gimnasio, running y fútbol, arquitectura y navegación.
 - Fase 2: sistema visual inicial (PR #7–8) y ampliación de Alberto (PR #10).

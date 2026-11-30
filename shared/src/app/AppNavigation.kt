@@ -684,6 +684,8 @@ private fun AuthenticatedNavigation(
                         }
                         val trainingState by trainingModel.state.collectAsStateWithLifecycle()
                         TrainingScreen(profile.sport, trainingModel, trainingState)
+                    } else if (destination.section == MainSection.PROGRESS) {
+                        com.app.swnl.feature.progress.ProgressScreen(profile, session.userId)
                     } else if (destination.section == MainSection.HOME) {
                         val repository = rememberTrainingRepository(session.userId)
                         val dashboardModel = viewModel<DashboardViewModel>(key = "dashboard-${session.userId}-${profile.sport}") {
@@ -694,6 +696,13 @@ private fun AuthenticatedNavigation(
                             profile = profile,
                             activity = activity,
                             onRetryActivity = dashboardModel::load,
+                            onOpenProgress = {
+                                navController.navigate(Routes.PROGRESS) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                             onOpenTraining = {
                                 navController.navigate(Routes.TRAINING) {
                                     popUpTo(Routes.HOME) { saveState = true }

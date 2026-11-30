@@ -10,8 +10,20 @@ data class TrainingSession(
     val notes: String = "",
     val perceivedPerformance: Int? = null,
     val status: TrainingStatus = TrainingStatus.COMPLETED,
+    val distanceMeters: Int? = null,
+    val effort: Int? = null,
+    val gymExercises: List<GymExercise> = emptyList(),
 ) {
+    val volumeKg: Double get() = gymExercises.sumOf { it.volumeKg }
+    fun averagePaceSeconds(): Double? = distanceMeters?.let { durationSeconds / (it / 1000.0) }
     init {
+        require(distanceMeters == null || (sport == SportType.RUNNING && distanceMeters in 1..1_000_000))
+        require(effort == null || effort in 1..10)
+        require(gymExercises.size <= 50 && (sport == SportType.GYM || gymExercises.isEmpty()))
+        require(status == TrainingStatus.COMPLETED || (distanceMeters == null && effort == null && gymExercises.isEmpty())) {
+            "Registra los resultados después de finalizar la sesión."
+        }
+
         require(status == TrainingStatus.COMPLETED || perceivedPerformance == null) { "Finaliza la sesión antes de valorarla." }
         require(perceivedPerformance == null || perceivedPerformance in 1..5) { "La valoración debe estar entre 1 y 5." }
         require(UUID_PATTERN.matches(id)) { "Identificador de sesión no válido." }

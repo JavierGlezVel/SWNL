@@ -25,6 +25,8 @@ data class TrainingState(
     val creating: Boolean = false,
     val mode: CreationMode = CreationMode.RECORD,
     val scheduledAt: Long? = null,
+    val details: TrainingForm = TrainingForm(exercises = emptyList()),
+    val editingDetails: Boolean = false,
     val selected: TrainingSession? = null,
     val title: String = "",
     val minutes: String = "",
@@ -60,17 +62,43 @@ class TrainingViewModel(
     }
 
     fun create(mode: CreationMode = CreationMode.RECORD) {
-        if (!state.value.busy) mutableState.value = state.value.copy(creating = true, mode = mode, scheduledAt = now() + 3_600_000, selected = null, title = "", minutes = "", notes = "", perceivedPerformance = null, actionError = null)
+        if (!state.value.busy) mutableState.value = state.value.copy(creating = true, details = TrainingForm(exercises = emptyList()), editingDetails = false, mode = mode, scheduledAt = now() + 3_600_000, selected = null, title = "", minutes = "", notes = "", perceivedPerformance = null, actionError = null)
     }
     fun select(session: TrainingSession) {
-        if (!state.value.busy) mutableState.value = state.value.copy(selected = session, actionError = null)
+        if (!state.value.busy) mutableState.value = state.value.copy(selected = session, editingDetails = false, actionError = null)
     }
     fun close() {
-        if (!state.value.busy) mutableState.value = state.value.copy(creating = false, selected = null, actionError = null)
+        if (!state.value.busy) mutableState.value = state.value.copy(creating = false, selected = null, editingDetails = false, actionError = null)
     }
     fun edit(title: String = state.value.title, minutes: String = state.value.minutes, notes: String = state.value.notes) {
         if (!state.value.busy) mutableState.value = state.value.copy(title = title, minutes = minutes, notes = notes, actionError = null)
     }
+    fun editDetails(form: TrainingForm) {
+        if (!state.value.busy) mutableState.value = state.value.copy(details = form, actionError = null)
+    }
+
+    fun openDetails() {
+        val session = state.value.selected ?: return
+        if (!state.value.busy && session.status == TrainingStatus.COMPLETED) {
+            mutableState.value = state.value.copy(details = session.detailsForm(), editingDetails = true, actionError = null)
+        }
+    }
+
+    fun cancelDetails() {
+        if (!state.value.busy) mutableState.value = state.value.copy(editingDetails = false, actionError = null)
+    }
+
+    fun saveDetails() {
+        val session = state.value.selected ?: return
+        if (state.value.busy || !state.value.editingDetails || session.status != TrainingStatus.COMPLETED) return
+        try {
+            val results = state.value.details.sportResults(sport)
+            updateSession(session.copy(distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises))
+        } catch (error: IllegalArgumentException) {
+            mutableState.value = state.value.copy(actionError = error.message)
+        }
+    }
+
     fun schedule(date: Long, hour: Int, minute: Int) {
         if (state.value.busy) return
         try {
@@ -98,7 +126,7 @@ class TrainingViewModel(
         viewModelScope.launch {
             try {
                 repository.save(session)
-                mutableState.value = state.value.copy(busy = false, selected = session)
+                mutableState.value = state.value.copy(busy = false, selected = session, editingDetails = false)
             } catch (error: CancellationException) { throw error
             } catch (error: Exception) {
                 mutableState.value = state.value.copy(busy = false, actionError = "No se ha guardado el cambio. Vuelve a intentarlo.")
@@ -140,6 +168,12 @@ class TrainingViewModel(
             mutableState.value = draft.copy(actionError = "Elige una fecha y hora futuras.")
             return
         }
+        val results = try {
+            if (draft.mode == CreationMode.RECORD) draft.details.sportResults(sport) else SportResults(null, null, emptyList())
+        } catch (error: IllegalArgumentException) {
+            mutableState.value = draft.copy(actionError = error.message)
+            return
+        }
         mutableState.value = draft.copy(busy = true, actionError = null)
         viewModelScope.launch {
             try {
@@ -154,8 +188,9 @@ class TrainingViewModel(
                     CreationMode.RECORD -> (now() - minutes * 60_000).coerceAtLeast(0)
                 }
                 repository.save(TrainingSession(newId(), sport, draft.title.trim(), start, minutes * 60, draft.notes,
-                    if (status == TrainingStatus.COMPLETED) draft.perceivedPerformance else null, status))
-                mutableState.value = state.value.copy(busy = false, creating = false, title = "", minutes = "", notes = "", perceivedPerformance = null)
+                    if (status == TrainingStatus.COMPLETED) draft.perceivedPerformance else null, status,
+                    distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises))
+                mutableState.value = state.value.copy(busy = false, creating = false, details = TrainingForm(exercises = emptyList()), title = "", minutes = "", notes = "", perceivedPerformance = null)
             } catch (error: CancellationException) { throw error
             } catch (error: Exception) {
                 mutableState.value = state.value.copy(busy = false, actionError = "No se ha guardado la sesión. Tus datos siguen aquí; vuelve a intentarlo.")

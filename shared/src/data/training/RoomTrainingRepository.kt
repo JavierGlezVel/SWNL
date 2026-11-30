@@ -6,15 +6,26 @@ import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.domain.model.canonicalUuid
 import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
 
-internal class RoomTrainingRepository(private val dao: TrainingDao, userId: String) : TrainingRepository {
+internal class RoomTrainingRepository(private val dao: TrainingDao, userId: String, private val legacyPath: String? = null) : TrainingRepository {
     private val owner = canonicalUuid(userId)
 
-    override fun observe(sport: SportType) = dao.observe(owner, sport.name).map { rows -> rows.map { it.toDomain() } }
+    private suspend fun ensureImported() { importLegacyTraining(dao, owner, legacyPath) }
 
-    override suspend fun find(id: String): TrainingSession? = dao.find(owner, canonicalUuid(id))?.toDomain()
+    override fun observe(sport: SportType) = flow {
+        ensureImported()
+        emitAll(dao.observe(owner, sport.name).map { rows -> rows.map { it.toDomain() } })
+    }
+
+    override suspend fun find(id: String): TrainingSession? {
+        ensureImported()
+        return dao.find(owner, canonicalUuid(id))?.toDomain()
+    }
 
     override suspend fun save(session: TrainingSession) {
+        ensureImported()
         dao.save(
             userId = owner,
             id = canonicalUuid(session.id),
@@ -25,10 +36,14 @@ internal class RoomTrainingRepository(private val dao: TrainingDao, userId: Stri
             notes = session.notes,
             perceivedPerformance = session.perceivedPerformance,
             status = session.status.name,
+            distanceMeters = session.distanceMeters, effort = session.effort, gymExercisesJson = encodeGymExercises(session.gymExercises),
         )
     }
 
-    override suspend fun delete(id: String): Boolean = dao.delete(owner, canonicalUuid(id)) > 0
+    override suspend fun delete(id: String): Boolean {
+        ensureImported()
+        return dao.delete(owner, canonicalUuid(id)) > 0
+    }
 }
 
 private fun TrainingEntity.toDomain() = TrainingSession(
@@ -40,4 +55,5 @@ private fun TrainingEntity.toDomain() = TrainingSession(
     notes = notes,
     perceivedPerformance = perceivedPerformance,
     status = TrainingStatus.valueOf(status),
+    distanceMeters = distanceMeters, effort = effort, gymExercises = decodeGymExercises(gymExercisesJson),
 )

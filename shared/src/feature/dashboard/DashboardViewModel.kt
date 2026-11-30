@@ -55,6 +55,17 @@ class DashboardViewModel(private val repository: TrainingRepository, private val
 internal fun DashboardActivityState.metricValue(metric: DashboardMetric): String = when {
     loading -> "Cargando…"
     error != null -> "No disponible"
+    metric == DashboardMetric.VOLUME -> completed.filter { it.gymExercises.isNotEmpty() }.takeIf { it.isNotEmpty() }
+        ?.sumOf { it.volumeKg }?.let { "${com.app.swnl.feature.progress.numberText(it)} kg" } ?: "Sin datos disponibles"
+    metric == DashboardMetric.DISTANCE -> completed.mapNotNull { it.distanceMeters }.takeIf { it.isNotEmpty() }
+        ?.sumOf { it.toLong() }?.let { "${com.app.swnl.feature.progress.numberText(it / 1000.0)} km" } ?: "Sin datos disponibles"
+    metric == DashboardMetric.PACE -> completed.filter { it.distanceMeters != null }.takeIf { it.isNotEmpty() }?.let { runs ->
+        com.app.swnl.feature.training.paceText(runs.sumOf { it.durationSeconds }.toDouble() / (runs.sumOf { requireNotNull(it.distanceMeters).toLong() } / 1000.0))
+    } ?: "Sin datos disponibles"
+    metric == DashboardMetric.PERSONAL_BESTS -> completed.flatMap { it.gymExercises }.map { it.name.trim().lowercase() }.distinct().takeIf { it.isNotEmpty() }
+        ?.let { "${it.size} ejercicios con cargas registradas · ver Progreso" } ?: "Sin datos disponibles"
+    metric == DashboardMetric.EFFORT -> completed.mapNotNull { it.effort }.takeIf { it.isNotEmpty() }
+        ?.average()?.let { "${com.app.swnl.feature.progress.numberText(it)}/10" } ?: "Sin valoraciones"
     metric == DashboardMetric.PERCEIVED_PERFORMANCE -> performanceSummary
     metric == DashboardMetric.SESSIONS -> completed.size.toString()
     metric == DashboardMetric.DURATION || metric == DashboardMetric.MINUTES -> "${totalSeconds / 60} min"

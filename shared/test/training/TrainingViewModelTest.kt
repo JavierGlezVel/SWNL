@@ -4,6 +4,8 @@ package com.app.swnl.training
 import androidx.lifecycle.ViewModelStore
 import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.feature.training.CreationMode
+import com.app.swnl.feature.training.TrainingForm
+import com.app.swnl.feature.training.ExerciseForm
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.domain.repository.TrainingRepository
@@ -161,6 +163,95 @@ class TrainingViewModelTest {
         } finally { store.clear(); Dispatchers.resetMain() }
     }
 
+    @Test fun successfulSportsSaveClearsFormAndRefreshesHistory() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repo = FakeTrainingRepository()
+            val model = TrainingViewModel(repo, SportType.RUNNING)
+            store.put("training", model)
+            advanceUntilIdle()
+            model.create()
+            model.edit(title = "Carrera", minutes = "25")
+            model.editDetails(TrainingForm(distance = "5", effort = "7", exercises = emptyList()))
+            model.save(); model.save()
+            advanceUntilIdle()
+            assertEquals(1, repo.writes)
+            assertEquals(5000, model.state.value.sessions.single().distanceMeters)
+            assertEquals(300.0, model.state.value.sessions.single().averagePaceSeconds())
+            assertEquals("", model.state.value.details.distance)
+            assertFalse(model.state.value.creating)
+        } finally { store.clear(); Dispatchers.resetMain() }
+    }
+
+    @Test fun sportFailureKeepsDraftAndReadFailureAfterSaveDoesNotDuplicate() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repo = FakeTrainingRepository()
+            val model = TrainingViewModel(repo, SportType.RUNNING)
+            store.put("training", model)
+            advanceUntilIdle()
+            model.create()
+            model.edit(title = "Carrera", minutes = "25")
+            val details = TrainingForm(distance = "5", exercises = emptyList())
+            model.editDetails(details)
+            repo.failSave = true
+            model.save()
+            advanceUntilIdle()
+            assertEquals(details, model.state.value.details)
+            assertTrue(model.state.value.creating)
+            repo.failSave = false
+            repo.failRead = true
+            model.save()
+            advanceUntilIdle()
+            assertFalse(model.state.value.creating)
+            assertNotNull(model.state.value.loadError)
+            model.save()
+            assertEquals(2, repo.writes) // one failed write and one successful write
+            repo.failRead = false
+            model.load()
+            advanceUntilIdle()
+            assertEquals(1, model.state.value.sessions.size)
+        } finally { store.clear(); Dispatchers.resetMain() }
+    }
+
+    @Test fun resultsCanOnlyBeEditedAfterCompletionAndKeepPerformanceSeparate() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repo = FakeTrainingRepository()
+            val model = TrainingViewModel(repo, SportType.GYM)
+            store.put("training", model)
+            advanceUntilIdle()
+            model.create(CreationMode.START)
+            model.edit(title = "Fuerza", minutes = "30")
+            model.save()
+            advanceUntilIdle()
+            model.select(model.state.value.sessions.single())
+            model.openDetails()
+            assertFalse(model.state.value.editingDetails)
+            model.finish()
+            advanceUntilIdle()
+            model.saveRating(5)
+            advanceUntilIdle()
+            model.openDetails()
+            model.editDetails(TrainingForm(effort = "8", exercises = listOf(ExerciseForm("Press", "3", "10", "40"))))
+            repo.failSave = true
+            model.saveDetails()
+            advanceUntilIdle()
+            assertTrue(model.state.value.editingDetails)
+            assertTrue(model.state.value.selected!!.gymExercises.isEmpty())
+            repo.failSave = false
+            model.saveDetails()
+            advanceUntilIdle()
+            assertFalse(model.state.value.editingDetails)
+            assertEquals(1200.0, model.state.value.selected?.volumeKg)
+            assertEquals(8, model.state.value.selected?.effort)
+            assertEquals(5, model.state.value.selected?.perceivedPerformance)
+        } finally { store.clear(); Dispatchers.resetMain() }
+    }
+
     @Test fun failedObservationCanBeRetried() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
@@ -182,13 +273,14 @@ class TrainingViewModelTest {
 private class FakeTrainingRepository : TrainingRepository {
     val rows = MutableStateFlow<List<TrainingSession>>(emptyList())
     var failLoad = false
+    var failRead = false
     var failSave = false
     var failDelete = false
     var writes = 0
     var gate: CompletableDeferred<Unit>? = null
     override fun observe(sport: SportType): Flow<List<TrainingSession>> = flow {
         check(!failLoad)
-        emitAll(rows.map { list -> list.filter { it.sport == sport } })
+        emitAll(rows.map { list -> check(!failRead); list.filter { it.sport == sport } })
     }
     override suspend fun find(id: String) = rows.value.find { it.id == id }
     override suspend fun save(session: TrainingSession) {

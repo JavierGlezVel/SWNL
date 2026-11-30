@@ -19,4 +19,10 @@ internal data class TrainingEntity(
     val perceivedPerformance: Int?,
     @androidx.room3.ColumnInfo(defaultValue = "'COMPLETED'")
     val status: String,
+    val distanceMeters: Int?,
+    val effort: Int?,
+    val gymExercisesJson: String?,
 )
+
+@androidx.room3.Entity(tableName = "legacy_training_imports", primaryKeys = ["userId"])
+internal data class LegacyTrainingImport(val userId: String)

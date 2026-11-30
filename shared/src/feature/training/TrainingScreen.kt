@@ -56,6 +56,11 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                 }
                 when (step) {
                     0 -> item {
+                        if (sport == SportType.FOOTBALL) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("Física", "Técnica", "Táctica", "Partido").forEach { type ->
+                                FilterChip(selected = state.title == type, onClick = { model.edit(title = type) }, label = { Text(type) })
+                            }
+                        }
                         Text("¿Qué vas a entrenar?", style = MaterialTheme.typography.titleLarge)
                         Text("Pon un nombre que te ayude a reconocer esta sesión.")
                         OutlinedTextField(state.title, { model.edit(title = it) }, label = { Text("Nombre de la sesión") }, enabled = !state.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -89,6 +94,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         }
                         OutlinedTextField(state.notes, { model.edit(notes = it) }, label = { Text("Añade una nota (opcional)") }, enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
                         Text("Podrás valorar tu rendimiento cuando la sesión esté finalizada.")
+                        if (state.mode == CreationMode.RECORD) SportDetails(sport, state.details, !state.busy, model::editDetails)
                     }
                 }
                 item {
@@ -109,6 +115,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Text(sessionDateTime(session.startedAtEpochMillis))
                         Text(if (session.status == TrainingStatus.COMPLETED) "Duración: ${durationLabel(session.durationSeconds)}" else "Duración prevista: ${durationLabel(session.durationSeconds)}")
                         Text(session.notes.ifBlank { "Sin notas" })
+                        SessionResults(session)
                     }
                 }
                 when (session.status) {
@@ -121,6 +128,13 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Button(onClick = { confirmFinish = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Finalizar sesión") }
                     }
                     TrainingStatus.COMPLETED -> item {
+                        if (state.editingDetails) {
+                            SportDetails(sport, state.details, !state.busy, model::editDetails)
+                            Button(onClick = model::saveDetails, enabled = !state.busy) { Text("Guardar resultados") }
+                            TextButton(onClick = model::cancelDetails, enabled = !state.busy) { Text("Cancelar cambios") }
+                        } else {
+                            OutlinedButton(onClick = model::openDetails, enabled = !state.busy) { Text("Registrar o editar resultados") }
+                        }
                         Text("La valoración se guarda al seleccionarla.")
                         PerformanceSelector(session.perceivedPerformance, !state.busy, model::saveRating)
                     }

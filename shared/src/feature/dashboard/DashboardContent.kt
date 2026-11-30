@@ -12,6 +12,7 @@ enum class DashboardMetric(val title: String) {
     DURATION("Tiempo total"),
     PACE("Ritmo medio"),
     MINUTES("Minutos entrenados"),
+    EFFORT("Esfuerzo medio"),
     PERCEIVED_PERFORMANCE("Rendimiento percibido"),
 }
 
@@ -36,6 +37,6 @@ fun dashboardContent(profile: UserProfile): DashboardContent = when (profile.spo
     SportType.FOOTBALL -> DashboardContent(
         profile = profile,
         focus = "Tu evolución dentro del campo",
-        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.MINUTES, DashboardMetric.PERCEIVED_PERFORMANCE),
+        metrics = listOf(DashboardMetric.SESSIONS, DashboardMetric.MINUTES, DashboardMetric.EFFORT, DashboardMetric.PERCEIVED_PERFORMANCE),
     )
 }

@@ -20,3 +20,9 @@ private object TrainingStore {
 
 @Composable
 internal actual fun rememberTrainingDatabase(): TrainingDatabase = TrainingStore.get(LocalContext.current)
+
+@Composable
+internal actual fun rememberLegacyTrainingPath(): String? {
+    val file = LocalContext.current.applicationContext.noBackupFilesDir.resolve("swnl_training.db")
+    return file.takeIf { it.isFile }?.absolutePath
+}

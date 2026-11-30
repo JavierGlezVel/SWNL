@@ -12,7 +12,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 
-@Database(entities = [TrainingEntity::class], version = 3, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class], version = 4, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
@@ -24,7 +24,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2, trainingMigration2To3)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -38,7 +38,8 @@ internal expect fun rememberTrainingDatabase(): TrainingDatabase
 @Composable
 fun rememberTrainingRepository(userId: String): TrainingRepository {
     val database = rememberTrainingDatabase()
-    return remember(database, userId) { RoomTrainingRepository(database.sessions(), userId) }
+    val legacyPath = rememberLegacyTrainingPath()
+    return remember(database, userId, legacyPath) { RoomTrainingRepository(database.sessions(), userId, legacyPath) }
 }
 
 internal val trainingMigration1To2 = Migration(1, 2) { connection ->
@@ -47,4 +48,14 @@ internal val trainingMigration1To2 = Migration(1, 2) { connection ->
 
 internal val trainingMigration2To3 = Migration(2, 3) { connection ->
     connection.execSQL("ALTER TABLE training_sessions ADD COLUMN status TEXT NOT NULL DEFAULT 'COMPLETED'")
+}
+
+@Composable
+internal expect fun rememberLegacyTrainingPath(): String?
+
+internal val trainingMigration3To4 = Migration(3, 4) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN distanceMeters INTEGER")
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN effort INTEGER")
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN gymExercisesJson TEXT")
+    connection.execSQL("CREATE TABLE IF NOT EXISTS legacy_training_imports (userId TEXT NOT NULL, PRIMARY KEY(userId))")
 }
