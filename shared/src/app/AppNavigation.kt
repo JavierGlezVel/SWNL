@@ -3,6 +3,7 @@ package com.app.swnl.app
 import com.app.swnl.data.training.rememberTrainingRepository
 import com.app.swnl.feature.training.TrainingViewModel
 import com.app.swnl.feature.training.TrainingScreen
+import com.app.swnl.feature.routines.rememberGymRoutineModel
 import com.app.swnl.feature.dashboard.DashboardViewModel
 import com.app.swnl.feature.dashboard.DashboardScreen
 
@@ -683,7 +684,10 @@ private fun AuthenticatedNavigation(
                             TrainingViewModel(repository, profile.sport)
                         }
                         val trainingState by trainingModel.state.collectAsStateWithLifecycle()
-                        TrainingScreen(profile.sport, trainingModel, trainingState)
+                        val routineModel = if (profile.sport == com.app.swnl.domain.model.SportType.GYM) {
+                            rememberGymRoutineModel(session.userId)
+                        } else null
+                        TrainingScreen(profile.sport, trainingModel, trainingState, routineModel)
                     } else if (destination.section == MainSection.PROGRESS) {
                         com.app.swnl.feature.progress.ProgressScreen(profile, session.userId)
                     } else if (destination.section == MainSection.HOME) {
