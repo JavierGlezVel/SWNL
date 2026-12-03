@@ -13,10 +13,11 @@ import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class], version = 4, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class], version = 5, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
+    abstract fun routines(): GymRoutineDao
 }
 
 @Suppress("KotlinNoActualForExpect")
@@ -25,7 +26,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -59,4 +60,8 @@ internal val trainingMigration3To4 = Migration(3, 4) { connection ->
     connection.execSQL("ALTER TABLE training_sessions ADD COLUMN effort INTEGER")
     connection.execSQL("ALTER TABLE training_sessions ADD COLUMN gymExercisesJson TEXT")
     connection.execSQL("CREATE TABLE IF NOT EXISTS legacy_training_imports (userId TEXT NOT NULL, PRIMARY KEY(userId))")
+}
+
+internal val trainingMigration4To5 = Migration(4, 5) { connection ->
+    connection.execSQL("CREATE TABLE IF NOT EXISTS `gym_routines` (`userId` TEXT NOT NULL, `id` TEXT NOT NULL, `name` TEXT NOT NULL, `exercisesJson` TEXT NOT NULL, PRIMARY KEY(`userId`, `id`))")
 }

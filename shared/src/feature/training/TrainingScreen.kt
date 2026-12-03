@@ -17,6 +17,11 @@ import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.TrainingSession
 import com.app.swnl.core.design.SwnlSurfaceElevated
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.app.swnl.feature.routines.GymRoutineViewModel
+import com.app.swnl.feature.routines.GymRoutineLibrary
+import com.app.swnl.feature.routines.SavedRoutinePicker
+import com.app.swnl.feature.routines.exerciseForms
 import kotlinx.datetime.*
 import kotlin.time.Instant
 import kotlin.time.Clock
@@ -28,7 +33,9 @@ private val TrainingStatus.label: String get() = when (this) {
 }
 
 @Composable
-fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingState) {
+fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingState, routineModel: GymRoutineViewModel? = null) {
+    var showRoutines by rememberSaveable { mutableStateOf(false) }
+    val routineState = if (routineModel != null) routineModel.state.collectAsStateWithLifecycle().value else null
     var confirmDelete by rememberSaveable(state.selected?.id) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var confirmFinish by rememberSaveable(state.selected?.id) { mutableStateOf(false) }
@@ -38,6 +45,18 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
     var pickTime by rememberSaveable { mutableStateOf(false) }
     val scheduledAt = state.scheduledAt ?: Clock.System.now().toEpochMilliseconds()
     val local = Instant.fromEpochMilliseconds(scheduledAt).toLocalDateTime(TimeZone.currentSystemDefault())
+
+    if (showRoutines && routineModel != null && routineState != null) {
+        GymRoutineLibrary(routineState, routineModel, onBack = { showRoutines = false }, onUse = { routine ->
+            if (!state.busy) {
+                model.create(CreationMode.RECORD)
+                model.edit(title = routine.name)
+                model.editDetails(TrainingForm(exercises = routine.exerciseForms()))
+                showRoutines = false
+            }
+        })
+        return
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().imePadding(),
@@ -94,7 +113,12 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         }
                         OutlinedTextField(state.notes, { model.edit(notes = it) }, label = { Text("Añade una nota (opcional)") }, enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
                         Text("Podrás valorar tu rendimiento cuando la sesión esté finalizada.")
-                        if (state.mode == CreationMode.RECORD) SportDetails(sport, state.details, !state.busy, model::editDetails)
+                        if (state.mode == CreationMode.RECORD) {
+                            if (routineState != null) SavedRoutinePicker(routineState, !state.busy) { routine ->
+                                model.editDetails(state.details.copy(exercises = routine.exerciseForms()))
+                            }
+                            SportDetails(sport, state.details, !state.busy, model::editDetails)
+                        }
                     }
                 }
                 item {
@@ -129,6 +153,9 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                     }
                     TrainingStatus.COMPLETED -> item {
                         if (state.editingDetails) {
+                            if (routineState != null) SavedRoutinePicker(routineState, !state.busy) { routine ->
+                                model.editDetails(state.details.copy(exercises = routine.exerciseForms()))
+                            }
                             SportDetails(sport, state.details, !state.busy, model::editDetails)
                             Button(onClick = model::saveDetails, enabled = !state.busy) { Text("Guardar resultados") }
                             TextButton(onClick = model::cancelDetails, enabled = !state.busy) { Text("Cancelar cambios") }
@@ -152,6 +179,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Button(onClick = { model.create(CreationMode.START) }, modifier = Modifier.fillMaxWidth()) { Text("Entrenar ahora") }
                         OutlinedButton(onClick = { model.create(CreationMode.SCHEDULE) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), modifier = Modifier.fillMaxWidth()) { Text("Programar fecha y hora") }
                         TextButton(onClick = { model.create(CreationMode.RECORD) }) { Text("Añadir una sesión ya terminada") }
+                        if (routineModel != null) OutlinedButton(onClick = { showRoutines = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Mis rutinas") }
                     }
                 }
                 item {
