@@ -53,6 +53,8 @@ import com.app.swnl.feature.profile.ProfileScreen
 import com.app.swnl.feature.welcome.WelcomeScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import com.app.swnl.feature.nutrition.NutritionScreen
 
 private object Routes {
 
@@ -282,6 +284,10 @@ private fun AuthenticatedFlow(
         )
     }
 
+    val profileScope = rememberCoroutineScope()
+    var profileEditBusy by remember(profileSession) { mutableStateOf(false) }
+    var profileEditError by remember(profileSession) { mutableStateOf<String?>(null) }
+
     val currentState = profileState
 
     LaunchedEffect(profileSession, currentState) {
@@ -353,7 +359,25 @@ private fun AuthenticatedFlow(
                 session = session,
                 profile = currentState.profile,
                 form = form,
-                model = model
+                model = model,
+                profileEditBusy = profileEditBusy,
+                profileEditError = profileEditError,
+                onClearProfileEditError = { profileEditError = null },
+                onEditProfile = { updated ->
+                    if (!profileEditBusy && !form.busy) {
+                        profileEditBusy = true
+                        profileEditError = null
+                        profileScope.launch {
+                            try {
+                                val result = withContext(Dispatchers.Default) { profileSession.save(updated) }
+                                if (result is ProfileAccessState.Ready) profileState = result
+                                else profileEditError = "No se ha podido guardar el perfil. Tus datos anteriores se mantienen."
+                            } finally {
+                                profileEditBusy = false
+                            }
+                        }
+                    }
+                }
             )
         }
 
@@ -554,7 +578,11 @@ private fun AuthenticatedNavigation(
     session: AuthSession.SignedIn,
     profile: UserProfile,
     form: AuthFormState,
-    model: AuthViewModel
+    model: AuthViewModel,
+    profileEditBusy: Boolean,
+    profileEditError: String?,
+    onClearProfileEditError: () -> Unit,
+    onEditProfile: (UserProfile) -> Unit,
 ) {
 
     val navController = rememberNavController()
@@ -617,8 +645,8 @@ private fun AuthenticatedNavigation(
 
                             Text(
                                 text = destination.title,
-                                style = MaterialTheme
-                                    .typography.labelLarge
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                             )
                         },
 
@@ -676,8 +704,14 @@ private fun AuthenticatedNavigation(
                             unitsState = unitsState,
                             onSelectUnits = unitsModel::select,
                             onRetryUnits = unitsModel::load,
+                            editBusy = profileEditBusy,
+                            editError = profileEditError,
+                            onClearEditError = onClearProfileEditError,
+                            onEditProfile = onEditProfile,
                         )
 
+                    } else if (destination.section == MainSection.NUTRITION) {
+                        NutritionScreen(session.userId)
                     } else if (destination.section == MainSection.TRAINING) {
                         val repository = rememberTrainingRepository(session.userId)
                         val trainingModel = viewModel<TrainingViewModel>(key = "training-${session.userId}-${profile.sport}") {
@@ -709,6 +743,13 @@ private fun AuthenticatedNavigation(
                             },
                             onOpenTraining = {
                                 navController.navigate(Routes.TRAINING) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            onOpenNutrition = {
+                                navController.navigate(Routes.NUTRITION) {
                                     popUpTo(Routes.HOME) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
