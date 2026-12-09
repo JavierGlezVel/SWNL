@@ -7,7 +7,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -27,7 +29,12 @@ fun ProfileScreen(
     unitsState: UnitsState,
     onSelectUnits: (com.app.swnl.domain.model.UnitSystem) -> Unit,
     onRetryUnits: () -> Unit,
+    editBusy: Boolean = false,
+    editError: String? = null,
+    onClearEditError: () -> Unit = {},
+    onEditProfile: ((UserProfile) -> Unit)? = null,
 ) {
+    var editing by remember(profile) { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -60,7 +67,8 @@ fun ProfileScreen(
         Text(
             text = "Perfil",
             style = MaterialTheme.typography.headlineLarge,
-            color = SwnlTextPrimary
+            color = SwnlTextPrimary,
+            modifier = Modifier.semantics { heading() }
         )
 
         Spacer(Modifier.height(24.dp))
@@ -109,6 +117,15 @@ fun ProfileScreen(
         }
 
         Spacer(Modifier.height(28.dp))
+
+        if (onEditProfile != null) {
+            Button(
+                onClick = { onClearEditError(); editing = true },
+                enabled = !isBusy && !editBusy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(if (editBusy) "Guardando perfil…" else "Editar perfil deportivo", fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(20.dp))
+        }
 
         Text(
             text = "TUS DATOS",
@@ -177,7 +194,7 @@ fun ProfileScreen(
 
         OutlinedButton(
             onClick = onSignOut,
-            enabled = !isBusy,
+            enabled = !isBusy && !editBusy,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp),
@@ -210,6 +227,12 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = SwnlTextSecondary
             )
+        }
+    }
+    if (editing && onEditProfile != null) {
+        ProfileEditDialog(profile, editBusy, editError, onEditProfile) {
+            editing = false
+            onClearEditError()
         }
     }
 }

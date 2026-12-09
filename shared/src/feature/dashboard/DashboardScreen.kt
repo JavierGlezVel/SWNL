@@ -44,6 +44,7 @@ fun DashboardScreen(
     activity: DashboardActivityState = DashboardActivityState(),
     onRetryActivity: () -> Unit = {},
     onOpenProgress: () -> Unit = {},
+    onOpenNutrition: (() -> Unit)? = null,
 ) {
     val content = dashboardContent(profile)
     val accent = when (profile.sport) {
@@ -73,6 +74,22 @@ fun DashboardScreen(
             )
 
             DashboardActivityCard(activity, accent, onOpenTraining, onRetryActivity)
+
+            if (onOpenNutrition != null) {
+                Card(Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated),
+                    border = BorderStroke(1.dp, SwnlBlue.copy(alpha = 0.5f)),
+                    shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("BIENESTAR", color = SwnlBlue, style = MaterialTheme.typography.labelLarge)
+                        Text("Tu diario de nutrición", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                        Text("Consulta tus comidas, hidratación y objetivos diarios.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = onOpenNutrition, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text("Abrir nutrición")
+                        }
+                    }
+                }
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Tu actividad en cifras", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })

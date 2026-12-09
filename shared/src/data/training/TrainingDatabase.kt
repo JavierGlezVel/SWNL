@@ -13,11 +13,12 @@ import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class], version = 5, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class, NutritionEntity::class, NutritionTargetsEntity::class], version = 6, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
     abstract fun routines(): GymRoutineDao
+    abstract fun nutrition(): NutritionDao
 }
 
 @Suppress("KotlinNoActualForExpect")
@@ -26,7 +27,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5, trainingMigration5To6)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -64,4 +65,9 @@ internal val trainingMigration3To4 = Migration(3, 4) { connection ->
 
 internal val trainingMigration4To5 = Migration(4, 5) { connection ->
     connection.execSQL("CREATE TABLE IF NOT EXISTS `gym_routines` (`userId` TEXT NOT NULL, `id` TEXT NOT NULL, `name` TEXT NOT NULL, `exercisesJson` TEXT NOT NULL, PRIMARY KEY(`userId`, `id`))")
+}
+
+internal val trainingMigration5To6 = Migration(5, 6) { connection ->
+    connection.execSQL("CREATE TABLE IF NOT EXISTS `nutrition_entries` (`userId` TEXT NOT NULL, `id` TEXT NOT NULL, `day` TEXT NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, `calories` INTEGER NOT NULL, `protein` REAL NOT NULL, `carbs` REAL NOT NULL, `fat` REAL NOT NULL, `waterMl` INTEGER NOT NULL, PRIMARY KEY(`userId`, `id`))")
+    connection.execSQL("CREATE TABLE IF NOT EXISTS `nutrition_targets` (`userId` TEXT NOT NULL, `calories` INTEGER NOT NULL, `protein` INTEGER NOT NULL, `carbs` INTEGER NOT NULL, `fat` INTEGER NOT NULL, `waterMl` INTEGER NOT NULL, PRIMARY KEY(`userId`))")
 }
