@@ -1,5 +1,9 @@
 package com.app.swnl.feature.progress
 
+import com.app.swnl.core.design.spacedItem
+
+import com.app.swnl.feature.goals.GoalsPanel
+
 import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
 import com.app.swnl.core.design.SwnlTextButton as TextButton
 
@@ -105,7 +109,7 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
             contentPadding = PaddingValues(horizontal = 22.dp, vertical = 26.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
+            spacedItem {
                 Text("SWNL", color = SwnlGreen, fontWeight = FontWeight.Black)
                 Text("Progreso", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                 Text(sport.title, color = accent)
@@ -116,20 +120,19 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
             }
             val summary = state.summary
             if (summary == null) {
-                item { ActivityStatus(state, model::refresh) }
+                spacedItem { ActivityStatus(state, model::refresh) }
             } else {
-                item {
+                spacedItem { GoalsPanel(userId, sport, summary.history) }
+                spacedItem {
                     Text("Últimos 7 días", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Spacer(Modifier.height(8.dp))
                     ActivityMetrics(summary.recent, sport, accent)
                 }
-                item {
+                spacedItem {
                     Text("Desde el primer entrenamiento", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Spacer(Modifier.height(8.dp))
                     ActivityMetrics(summary.total, sport, accent)
                 }
                 if (sport != SportType.FOOTBALL) {
-                    item {
+                    spacedItem {
                         Text("Marcas registradas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                         if (sport == SportType.GYM) {
                             Text("Mayor peso por serie registrado, no estimación de 1RM.", color = SwnlTextSecondary)
@@ -139,13 +142,13 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                         }
                     }
                     if (sport == SportType.GYM) {
-                        if (summary.exerciseRecords.isEmpty()) item { Text("Todavía no hay marcas registradas.") }
+                        if (summary.exerciseRecords.isEmpty()) spacedItem { Text("Todavía no hay marcas registradas.") }
                         items(summary.exerciseRecords) { record ->
                             Text("${record.name}: ${numberText(record.weightKg)} kg")
                         }
                     }
                 }
-                item {
+                spacedItem {
                     Text("Historial completo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     Text("${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
                     if (summary.history.isEmpty()) Text("Registra tu primer entrenamiento desde Entrenar.")

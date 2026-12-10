@@ -434,10 +434,16 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
-Bloque iniciado el 10 de diciembre de 2026: ejecución de rutinas guardadas,
-registro por serie y recuperación de sesiones activas, en
-`features/ejecucion-rutinas`, revisado y autorizado para integración mediante PR. Ver
+Actualizado el 10 de diciembre de 2026: ejecución de rutinas guardadas,
+registro por serie, recuperación de sesiones activas, botones por sección y
+calendario de nutrición integrados en `develop` mediante PR #19 (`92ad83f`).
+Gitflow, Android e iOS superados. Ver
 [ejecución de rutinas](docs/desarrollo/ejecucion-rutinas.md).
+
+Bloque actual en `features/metas-deportivas`: metas medibles por deporte, cantidad
+y periodo, con avance calculado desde entrenamientos finalizados. Incluye separación uniforme entre textos y controles en Entrenar, Rutinas y
+Progreso. Autorizado para commit e integración mediante PR tras validar Android e iOS. Ver
+[metas deportivas](docs/desarrollo/metas-deportivas.md).
 
 Revisado el 30 de noviembre de 2026.
 

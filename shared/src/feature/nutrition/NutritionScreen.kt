@@ -67,7 +67,7 @@ fun NutritionScreen(userId: String) {
                 }
             }
             if (state.loading) {
-                item { CircularProgressIndicator(color = SwnlGreen); Text("Cargando diario…") }
+                item { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { CircularProgressIndicator(color = SwnlGreen); Text("Cargando diario…") } }
             } else if (state.loadError != null) {
                 item {
                     NutritionCard {
