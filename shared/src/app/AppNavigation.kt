@@ -602,76 +602,11 @@ private fun AuthenticatedNavigation(
         containerColor = SwnlBackground,
 
         bottomBar = {
-
-            NavigationBar(
-                containerColor = SwnlSurface,
-                tonalElevation = 0.dp
-            ) {
-
-                mainDestinations.forEach { destination ->
-
-                    val selected =
-                        currentRoute == destination.route
-
-                    NavigationBarItem(
-
-                        selected = selected,
-
-                        onClick = {
-
-                            if (!selected) {
-
-                                navController.navigate(
-                                    destination.route
-                                ) {
-
-                                    popUpTo(Routes.HOME) {
-
-                                        saveState = true
-                                    }
-
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-
-                        icon = {
-
-                            Icon(
-                                imageVector = destination.icon,
-                                // La etiqueta ya proporciona el nombre accesible.
-                                contentDescription = null,
-                            )
-                        },
-
-                        label = {
-
-                            Text(
-                                text = destination.title,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        },
-
-                        colors = NavigationBarItemDefaults.colors(
-
-                            selectedIconColor =
-                                SwnlBackground,
-
-                            selectedTextColor =
-                                MaterialTheme.colorScheme.primary,
-
-                            indicatorColor =
-                                MaterialTheme.colorScheme.primary,
-
-                            unselectedIconColor =
-                                SwnlTextSecondary,
-
-                            unselectedTextColor =
-                                SwnlTextSecondary
-                        )
-                    )
+            MainNavigationBar(currentRoute) { destination ->
+                navController.navigate(destination.route) {
+                    popUpTo(Routes.HOME) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
                 }
             }
         }
@@ -779,4 +714,43 @@ private fun AuthenticatedNavigation(
         }
     }
 }
+}
+
+@Composable
+private fun MainNavigationBar(currentRoute: String?, onNavigate: (MainDestination) -> Unit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val labelWidth = mainDestinations.maxOf { measurer.measure(it.title, labelStyle).size.width }
+    val minimumWidth = with(density) { labelWidth.toDp() } + 24.dp
+    Surface(color = SwnlSurface) {
+        BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets)) {
+            // Balance the rows when enlarged labels no longer fit in a single row.
+            val capacity = (maxWidth / minimumWidth).toInt().coerceIn(1, mainDestinations.size)
+            val rowCount = (mainDestinations.size + capacity - 1) / capacity
+            val rowSize = (mainDestinations.size + rowCount - 1) / rowCount
+            Column {
+                mainDestinations.chunked(rowSize).forEach { destinations ->
+                    NavigationBar(containerColor = SwnlSurface, tonalElevation = 0.dp, windowInsets = WindowInsets(0, 0, 0, 0)) {
+                        destinations.forEach { destination ->
+                            val selected = currentRoute == destination.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { if (!selected) onNavigate(destination) },
+                                icon = { Icon(destination.icon, contentDescription = null) },
+                                label = { Text(destination.title, style = labelStyle, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = SwnlBackground,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = SwnlTextSecondary,
+                                    unselectedTextColor = SwnlTextSecondary,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
