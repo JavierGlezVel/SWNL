@@ -156,6 +156,11 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         if (session.execution == null || session.status == TrainingStatus.COMPLETED) SessionResults(session)
                     }
                 }
+                spacedItem {
+                    OutlinedButton(onClick = model::openSessionEdit, enabled = !state.busy && !state.editingDetails, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (session.status == TrainingStatus.SCHEDULED) "Reprogramar o editar" else "Editar datos de la sesión")
+                    }
+                }
                 when (session.status) {
                     TrainingStatus.SCHEDULED -> spacedItem {
                         Text("Empieza cuando estés listo. La sesión permanecerá programada hasta que la inicies.")
@@ -230,6 +235,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
         }
         if (state.actionError != null) spacedItem { Text(state.actionError, color = MaterialTheme.colorScheme.error) }
     }
+    SessionEditDialog(state, model)
     if (pickDate) {
         val picker = rememberDatePickerState(initialSelectedDateMillis = pickerDate(scheduledAt))
         DatePickerDialog(onDismissRequest = { pickDate = false }, confirmButton = {
