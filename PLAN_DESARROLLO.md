@@ -432,90 +432,60 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ---
 
-## 19. Estado y próximo paso
+## 19. Estado y pendientes reales
 
-Actualizado el 10 de diciembre de 2026: ejecución de rutinas guardadas,
-registro por serie, recuperación de sesiones activas, botones por sección y
-calendario de nutrición integrados en `develop` mediante PR #19 (`92ad83f`).
-Gitflow, Android e iOS superados. Ver
-[ejecución de rutinas](docs/desarrollo/ejecucion-rutinas.md).
+Revisado el 10 de diciembre de 2026. Este resumen sustituye las notas de trabajo
+antiguas que todavía presentaban como pendientes funciones ya integradas.
 
-Bloque actual en `features/metas-deportivas`: metas medibles por deporte, cantidad
-y periodo, con avance calculado desde entrenamientos finalizados. Incluye separación uniforme entre textos y controles en Entrenar, Rutinas y
-Progreso. Autorizado para commit e integración mediante PR tras validar Android e iOS. Ver
-[metas deportivas](docs/desarrollo/metas-deportivas.md).
+### Disponible en develop
 
-Revisado el 30 de noviembre de 2026.
+| Área | Estado |
+| --- | --- |
+| Acceso y perfil | Registro, acceso, recuperación, onboarding, edición del perfil y unidades por cuenta. Supabase local para autenticación. |
+| Diario | Sesiones activas, programadas y finalizadas, fecha/hora local, valoración y resultados por deporte. |
+| Gimnasio | Rutinas reutilizables, ejecución por series, recuperación de sesión activa, volumen y marcas. |
+| Running | Distancia, duración, ritmo, historial y metas de sesiones, tiempo o distancia. |
+| Fútbol | Registro de sesiones, nombres sugeridos por tipo, duración, notas, esfuerzo y evolución. |
+| Nutrición | Comidas, agua, objetivos manuales y calendario mensual. |
+| Progreso | Métricas reales, historial, gráfica de rendimiento y metas por cuenta/deporte. |
+| Persistencia | Room 8 con migraciones y separación por cuenta. Datos deportivos locales, sin sincronización entre dispositivos. |
 
-**Integración combinada validada localmente:** `origin/develop` incluye el trabajo de Alberto
-(PR #15, `255f90c`): registros específicos por deporte, ejercicios, métricas y
-Progreso. La rama local conserva la agenda, estados y gráfica de Javier
-(`072c88b`). Ambos trabajos están combinados, con importación de ambas bases y
-92 pruebas Android superadas. El usuario autoriza commit y PR a `develop`,
-condicionada a superar Gitflow, Android e iOS en CI. Ver
-[integración de entrenamientos](docs/desarrollo/integracion-entrenamientos.md).
-Los apartados siguientes describen la evolución previa; el documento de
-integración recoge el alcance combinado actual.
+Referencias recientes: PR #19 (`92ad83f`, rutinas y controles), PR #20 (`744b0cd`,
+metas y espaciado). Ambas superaron Gitflow, Android e iOS.
 
-- Fases 0–1: alcance para gimnasio, running y fútbol, arquitectura y navegación.
-- Fase 2: sistema visual inicial (PR #7–8) y ampliación de Alberto (PR #10).
-  La app utiliza `core/design`; los formularios conservan componentes de
-  `core/designsystem`. No crear un tercer sistema visual.
-- Fase 3: Supabase Auth (PR #9) e integración con las pantallas (PR #11).
-- Fase 4: onboarding y perfil deportivo local por usuario (PR #12, merge
-  `775c1d1`). Datos personales, objetivo y deporte; recuperación del perfil,
-  errores de almacenamiento y separación entre cuentas. Aún sin sincronización
-  entre dispositivos ni edición del perfil desde la interfaz.
-- Fase 5: primer bloque integrado en `develop` mediante PR #13 (merge `e7bf27d`).
-  Inicio tiene pantalla propia, contenido y acentos por deporte, objetivo del
-  perfil y accesos a Entrenar/Perfil. Las métricas muestran su indisponibilidad;
-  no se inventan sesiones, ritmos ni porcentajes de progreso.
+### Bloques en curso
 
-- Fase 6: preferencias de unidades integradas por PR #14 (merge `11cc0b1`).
-  DataStore guarda unidades por cuenta; Perfil permite presentar altura
-  y peso en cm/kg o in/lb. El perfil conserva sus valores originales en cm/kg y
-  sigue en su almacenamiento seguro actual. El onboarding y el deporte no se
-  duplican en DataStore.
+- **Accesibilidad:** commit `6de1fdb`, publicado en `features/accesibilidad-interfaz`,
+  [PR #21](https://github.com/JavierGlezVel/SWNL/pull/21). Pendiente de integración.
+  Navegación con etiquetas completas al ampliar texto, controles y semántica.
+- **Edición del diario:** `features/edicion-sesiones`, cambios locales para revisión.
+  Reprogramar y corregir nombre, fecha, duración y notas sin perder resultados.
+  En una sesión activa solo se modifica nombre/notas, conservando el cronómetro.
+  Ver [edición de sesiones](docs/desarrollo/edicion-sesiones.md).
 
-- Fase 6: base Room de sesiones en `features/persistencia-entrenamientos`,
-  guardada en el commit local `2c6e3cf` (sin push). Incluye guardar, consultar por deporte, actualizar y
-  borrar por cuenta; esquema inicial versionado y pruebas con SQLite real.
-  Se está añadiendo en la misma rama un diario con listado, registro básico y
-  detalle con borrado confirmado. Estas pantallas están guardadas en el commit local `ca8d3ed`, sin push.
-  El dashboard se conecta ahora al diario: última sesión, sesiones y duración
-  total por deporte y cuenta. Dashboard guardado en el commit local `73b6252`, sin push.
+### Lista de cierre, por orden
 
-Por petición del usuario se adelanta la captura básica de sesiones terminadas:
-título, duración en minutos y notas, para el deporte del perfil. El inicio se
-calcula restando la duración al momento de guardado; las fechas se muestran en UTC.
-No incluye edición de fechas, cronómetro ni series.
+1. Validar y revisar la edición del diario; publicar e integrar cuando se autorice.
+2. Integrar accesibilidad tras superar sus comprobaciones obligatorias.
+3. Recorrer de principio a fin en Android registro, confirmación por correo,
+   recuperación de contraseña, reinicio de la app, cambio de cuenta, los tres
+   deportes, rutinas, metas y nutrición. Registrar evidencia y corregir fallos.
+4. Repetir en iOS los enlaces de autenticación, persistencia segura y recorridos
+   principales. Requiere macOS/dispositivo Apple; la CI no valida toda la interfaz.
+5. Revisión auditiva con TalkBack/VoiceOver y texto ampliado. La revisión visual
+   Android al 100 % y 150 % ya se hizo para accesibilidad; no sustituye al lector.
+6. Preparar guía de demostración/defensa y lista de limitaciones reproducible.
+7. Preparar la release, definir su versión con el usuario, validar y publicar
+   mediante el recorrido Gitflow. No hay todavía una versión de release acordada.
 
-Rendimiento percibido opcional (1–5) guardado localmente en `5ee2893`, sin push. Puede registrarse al crear una sesión o modificarse/quitarse en su
-detalle. El dashboard muestra media y número de sesiones valoradas para cada
-deporte. Room pasa a versión 2 con migración que conserva las sesiones antiguas
-sin valoración. No se interpreta como intensidad ni se infieren valores ausentes.
+GPS, mapas, smartwatch, sincronización entre dispositivos y nuevos deportes siguen
+fuera del MVP. No son bloqueos para cerrar esta primera versión.
 
-Por petición del usuario, se amplía Entrenar con agenda y estados explícitos:
-programadas, activas e historial. Creación guiada en tres pasos, fecha/hora local,
-inicio y finalización manuales. Solo se valoran sesiones finalizadas; las métricas
-y la gráfica del dashboard excluyen sesiones pendientes. Room versión 3 migra los
-registros anteriores como completados, conservando sus valoraciones. Este bloque
-queda sin commit para revisión. No incluye recordatorios ni notificaciones.
+La rama `features/definir-deportes` conserva un prototipo ajeno a este bloque;
+no eliminarla ni usarla como base de estas funciones.
 
-El siguiente bloque será ejercicios y rutinas de gimnasio (fase 7). La ejecución
-guiada y las series llegarán en la fase 8; después se conectarán métricas reales al
-dashboard. La base de datos se ampliará mediante migraciones para conservar las
-sesiones existentes. Estas partes de la fase 5 siguen pendientes.
-
-Consultar [persistencia de entrenamientos](docs/desarrollo/persistencia-entrenamientos.md),
-[preferencias de unidades](docs/desarrollo/preferencias-unidades.md),
-[dashboard](docs/desarrollo/dashboard.md),
-[onboarding](docs/desarrollo/onboarding.md) y
-[entorno local](docs/desarrollo/supabase-local.md).
-
-Se mantienen los tests existentes de autenticación y perfil. La prueba manual de
-iOS (enlaces, Keychain e interfaz), lectores de pantalla y tamaños ampliados sigue
-siendo necesaria; compilar y pasar tests en CI no sustituye esas comprobaciones.
-
-La antigua rama `features/definir-deportes` conserva un prototipo sin integrar y
-no forma parte del MVP actual. No reutilizarlo como base para este dashboard.
+Consultar también [entorno local](docs/desarrollo/supabase-local.md),
+[integración de entrenamientos](docs/desarrollo/integracion-entrenamientos.md),
+[rutinas](docs/desarrollo/ejecucion-rutinas.md),
+[metas](docs/desarrollo/metas-deportivas.md) y
+[accesibilidad](https://github.com/JavierGlezVel/SWNL/pull/21).
