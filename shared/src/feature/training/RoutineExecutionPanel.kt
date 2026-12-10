@@ -33,9 +33,9 @@ internal fun RoutineExecutionPanel(
                             Text("${series.reps} repeticiones · ${series.weightKg} kg")
                             TextButton(onClick = { onSave(exerciseIndex, setIndex, series.reps.toString(), series.weightKg.toString(), false) }, enabled = enabled) { Text("Desmarcar para corregir") }
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(reps, { reps = it }, label = { Text("Repeticiones") }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                                OutlinedTextField(weight, { weight = it }, label = { Text("Peso (kg)") }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(reps, { reps = it }, label = { Text("Repeticiones") }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(weight, { weight = it }, label = { Text("Peso (kg)") }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                             }
                             Button(onClick = { onSave(exerciseIndex, setIndex, reps, weight, true) }, enabled = enabled) { Text("Completar serie") }
                         }

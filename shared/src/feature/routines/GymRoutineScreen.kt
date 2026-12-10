@@ -1,5 +1,8 @@
 package com.app.swnl.feature.routines
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+
 import com.app.swnl.core.design.spacedItem
 
 import com.app.swnl.core.design.SwnlButton as Button
@@ -40,7 +43,7 @@ internal fun GymRoutineLibrary(
             TextButton(onClick = { if (form == null) onBack() else confirmDiscard = true }, enabled = !state.busy) {
                 Text(if (form == null) "Volver a Entrenar" else "Cancelar edición")
             }
-            Text(if (form == null) "Mis rutinas" else "Configurar rutina", style = MaterialTheme.typography.headlineLarge)
+            Text(if (form == null) "Mis rutinas" else "Configurar rutina", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Text("Guarda tus ejercicios habituales y reutilízalos al registrar una sesión.")
         }
         if (form == null) {
@@ -59,7 +62,7 @@ internal fun GymRoutineLibrary(
                         routine.exercises.forEach { exercise -> Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${exercise.weightKg} kg") }
                         Button(onClick = { onStart(routine) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Empezar rutina") }
                         OutlinedButton(onClick = { onUse(routine) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Registrar con esta rutina") }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { model.open(routine) }, enabled = !state.busy) { Text("Editar") }
                             TextButton(onClick = { deleting = routine }, enabled = !state.busy) { Text("Eliminar") }
                         }

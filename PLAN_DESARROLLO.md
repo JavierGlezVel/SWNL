@@ -440,10 +440,14 @@ calendario de nutrición integrados en `develop` mediante PR #19 (`92ad83f`).
 Gitflow, Android e iOS superados. Ver
 [ejecución de rutinas](docs/desarrollo/ejecucion-rutinas.md).
 
-Bloque actual en `features/metas-deportivas`: metas medibles por deporte, cantidad
-y periodo, con avance calculado desde entrenamientos finalizados. Incluye separación uniforme entre textos y controles en Entrenar, Rutinas y
-Progreso. Autorizado para commit e integración mediante PR tras validar Android e iOS. Ver
+Metas deportivas y separación de textos/controles integradas mediante PR #20
+(`744b0cd`), con Gitflow, Android e iOS superados. Ver
 [metas deportivas](docs/desarrollo/metas-deportivas.md).
+
+Bloque actual: `features/accesibilidad-interfaz` (fase 14), navegación adaptable
+al tamaño de letra, controles legibles y semántica de encabezados y acciones.
+Autorizado para commit y publicación; integración pendiente de CI y revisión. Ver
+[accesibilidad de la interfaz](docs/desarrollo/accesibilidad-interfaz.md).
 
 Revisado el 30 de noviembre de 2026.
 

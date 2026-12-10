@@ -1,5 +1,9 @@
 package com.app.swnl.feature.goals
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,7 +34,7 @@ internal fun GoalsPanel(userId: String, sport: SportType, sessions: List<Trainin
     var deleting by remember { mutableStateOf<SportGoal?>(null) }
     val today = goalToday()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Mis metas", style = MaterialTheme.typography.titleLarge)
+        Text("Mis metas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text("Define cuánto quieres entrenar y en qué fechas. Solo cuentan sesiones finalizadas de ${sport.title}.", color = SwnlTextSecondary)
         if (state.loading) CircularProgressIndicator()
         else if (state.loadError != null) {
@@ -53,9 +57,9 @@ internal fun GoalsPanel(userId: String, sport: SportType, sessions: List<Trainin
                         })
                         LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
                         Text("${numberText(progress.value)} / ${numberText(goal.target)} ${goal.metric.unit}")
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { model.open(goal) }, enabled = !state.busy) { Text("Editar meta") }
-                            TextButton(onClick = { deleting = goal }, enabled = !state.busy) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { model.open(goal) }, enabled = !state.busy, modifier = Modifier.semantics { contentDescription = "Editar meta de ${numberText(goal.target)} ${goal.metric.unit}, del ${goalDateLabel(goal.start)} al ${goalDateLabel(goal.end)}" }) { Text("Editar meta") }
+                            TextButton(onClick = { deleting = goal }, enabled = !state.busy, modifier = Modifier.semantics { contentDescription = "Eliminar meta de ${numberText(goal.target)} ${goal.metric.unit}, del ${goalDateLabel(goal.start)} al ${goalDateLabel(goal.end)}" }) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
                         }
                     }
                 }
