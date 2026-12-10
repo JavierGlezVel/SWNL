@@ -13,7 +13,7 @@ import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class, NutritionEntity::class, NutritionTargetsEntity::class], version = 6, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class, NutritionEntity::class, NutritionTargetsEntity::class], version = 7, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
@@ -27,7 +27,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5, trainingMigration5To6)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5, trainingMigration5To6, trainingMigration6To7)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -70,4 +70,8 @@ internal val trainingMigration4To5 = Migration(4, 5) { connection ->
 internal val trainingMigration5To6 = Migration(5, 6) { connection ->
     connection.execSQL("CREATE TABLE IF NOT EXISTS `nutrition_entries` (`userId` TEXT NOT NULL, `id` TEXT NOT NULL, `day` TEXT NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, `calories` INTEGER NOT NULL, `protein` REAL NOT NULL, `carbs` REAL NOT NULL, `fat` REAL NOT NULL, `waterMl` INTEGER NOT NULL, PRIMARY KEY(`userId`, `id`))")
     connection.execSQL("CREATE TABLE IF NOT EXISTS `nutrition_targets` (`userId` TEXT NOT NULL, `calories` INTEGER NOT NULL, `protein` INTEGER NOT NULL, `carbs` INTEGER NOT NULL, `fat` INTEGER NOT NULL, `waterMl` INTEGER NOT NULL, PRIMARY KEY(`userId`))")
+}
+
+internal val trainingMigration6To7 = Migration(6, 7) { connection ->
+    connection.execSQL("ALTER TABLE training_sessions ADD COLUMN executionJson TEXT")
 }

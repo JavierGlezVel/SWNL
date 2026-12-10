@@ -434,6 +434,11 @@ La prioridad será disponer siempre de una aplicación estable y defendible.
 
 ## 19. Estado y próximo paso
 
+Bloque iniciado el 10 de diciembre de 2026: ejecución de rutinas guardadas,
+registro por serie y recuperación de sesiones activas, en
+`features/ejecucion-rutinas`, revisado y autorizado para integración mediante PR. Ver
+[ejecución de rutinas](docs/desarrollo/ejecucion-rutinas.md).
+
 Revisado el 30 de noviembre de 2026.
 
 **Integración combinada validada localmente:** `origin/develop` incluye el trabajo de Alberto

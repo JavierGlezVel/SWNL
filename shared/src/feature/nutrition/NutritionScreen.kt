@@ -1,5 +1,9 @@
 package com.app.swnl.feature.nutrition
 
+import com.app.swnl.core.design.SwnlButton as Button
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,6 +36,7 @@ fun NutritionScreen(userId: String) {
     val repository = rememberNutritionRepository(userId)
     val model = viewModel<NutritionViewModel>(key = "nutrition-$userId") { NutritionViewModel(repository) }
     val state by model.state.collectAsStateWithLifecycle()
+    var calendarOpen by androidx.compose.runtime.saveable.rememberSaveable(userId) { mutableStateOf(false) }
     var deleting by remember(userId) { mutableStateOf<NutritionEntry?>(null) }
     val enabled = !state.busy && !state.loading && state.loadError == null
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -49,7 +54,10 @@ fun NutritionScreen(userId: String) {
             }
             item {
                 NutritionCard {
-                    Text(dayLabel(state.day), style = MaterialTheme.typography.titleLarge)
+                    Text("FECHA DEL DIARIO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    OutlinedButton(onClick = { calendarOpen = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                        Text("${dayLabel(state.day)} · Elegir fecha")
+                    }
                     if (state.day == todayNutrition()) Text("Hoy", color = SwnlGreen)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { model.moveDay(-1) }, enabled = !state.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)) { Text("Anterior") }
@@ -132,7 +140,7 @@ fun NutritionScreen(userId: String) {
                                 Text("${dayLabel(date)} · ${total.calories} kcal · ${total.waterMl} ml")
                             }
                         }
-                        if (days.size > 14) Text("Usa Anterior y Siguiente para consultar fechas anteriores.", style = MaterialTheme.typography.bodyMedium)
+                        if (days.size > 14) Text("Abre el calendario para consultar cualquier fecha anterior.", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -140,6 +148,10 @@ fun NutritionScreen(userId: String) {
             if (state.error != null && state.meal == null && state.targets == null) item { Text(state.error.orEmpty(), color = SwnlError) }
         }
     }
+    if (calendarOpen) NutritionCalendar(state.day, onSelect = { day ->
+        model.selectDay(day)
+        calendarOpen = false
+    }, onDismiss = { calendarOpen = false })
     state.meal?.let { MealDialog(it, state.busy, state.error, model::editMeal, model::saveMeal, model::cancel) }
     state.targets?.let { TargetsDialog(it, state.busy, state.error, model::editTargets, model::saveTargets, model::cancel) }
     deleting?.let { entry ->

@@ -594,6 +594,10 @@ private fun AuthenticatedNavigation(
         ?.destination
         ?.route
 
+    val sectionAccent = if (currentRoute == Routes.NUTRITION) SwnlGreen
+        else com.app.swnl.feature.progress.sportAccent(profile.sport)
+    com.app.swnl.core.design.SwnlSectionTheme(sectionAccent) {
+
     Scaffold(
         containerColor = SwnlBackground,
 
@@ -656,10 +660,10 @@ private fun AuthenticatedNavigation(
                                 SwnlBackground,
 
                             selectedTextColor =
-                                SwnlGreen,
+                                MaterialTheme.colorScheme.primary,
 
                             indicatorColor =
-                                SwnlGreen,
+                                MaterialTheme.colorScheme.primary,
 
                             unselectedIconColor =
                                 SwnlTextSecondary,
@@ -774,4 +778,5 @@ private fun AuthenticatedNavigation(
             }
         }
     }
+}
 }

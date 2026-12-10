@@ -174,3 +174,16 @@ fun SwnlTheme(
             content
     )
 }
+/** Scope the accent to a destination, including its dialogs and controls. */
+@Composable
+fun SwnlSectionTheme(accent: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = MaterialTheme.colorScheme.copy(
+            primary = accent, onPrimary = SwnlBackground,
+            primaryContainer = accent.copy(alpha = 0.2f), onPrimaryContainer = accent,
+            secondary = accent, onSecondary = SwnlBackground,
+            secondaryContainer = accent.copy(alpha = 0.2f), onSecondaryContainer = accent,
+            tertiary = accent, onTertiary = SwnlBackground,
+        ), content = content,
+    )
+}

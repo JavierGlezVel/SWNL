@@ -35,7 +35,7 @@ fun summarizeTraining(
     val recent = history.filter {
         it.startedAtEpochMillis in (nowMillis - SEVEN_DAYS)..nowMillis
     }
-    val records = history.flatMap { it.gymExercises }
+    val records = history.flatMap { it.recordedExercises }
         .groupBy { it.name.trim().lowercase() }
         .values.map { exercises ->
             val best = exercises.maxBy { it.weightKg }
@@ -57,7 +57,7 @@ private fun totals(sessions: List<TrainingSession>): ActivityTotals {
     val runs = entries.filter { it.distanceMeters != null }
     val distance = runs.sumOf { (it.distanceMeters ?: 0).toLong() }
     val runningSeconds = runs.sumOf { it.durationSeconds }
-    val gym = entries.filter { it.gymExercises.isNotEmpty() }
+    val gym = entries.filter { it.recordedExercises.isNotEmpty() }
     val efforts = entries.mapNotNull { it.effort }
     return ActivityTotals(
         sessions = entries.size,

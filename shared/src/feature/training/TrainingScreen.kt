@@ -1,6 +1,10 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.app.swnl.feature.training
 
+import com.app.swnl.core.design.SwnlButton as Button
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
@@ -54,6 +58,9 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                 model.editDetails(TrainingForm(exercises = routine.exerciseForms()))
                 showRoutines = false
             }
+        }, onStart = { routine ->
+            model.startRoutine(routine)
+            showRoutines = false
         })
         return
     }
@@ -137,9 +144,11 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Text(session.status.label, color = MaterialTheme.colorScheme.primary)
                         Text(session.title, style = MaterialTheme.typography.titleLarge)
                         Text(sessionDateTime(session.startedAtEpochMillis))
-                        Text(if (session.status == TrainingStatus.COMPLETED) "Duración: ${durationLabel(session.durationSeconds)}" else "Duración prevista: ${durationLabel(session.durationSeconds)}")
+                        if (session.status == TrainingStatus.ACTIVE && session.execution != null) {
+                            ActiveRoutineTime(session.startedAtEpochMillis)
+                        } else Text(if (session.status == TrainingStatus.COMPLETED) "Duración: ${durationLabel(session.durationSeconds)}" else "Duración prevista: ${durationLabel(session.durationSeconds)}")
                         Text(session.notes.ifBlank { "Sin notas" })
-                        SessionResults(session)
+                        if (session.execution == null || session.status == TrainingStatus.COMPLETED) SessionResults(session)
                     }
                 }
                 when (session.status) {
@@ -148,15 +157,18 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Empezar ahora") }
                     }
                     TrainingStatus.ACTIVE -> item {
+                        session.execution?.let { execution ->
+                            RoutineExecutionPanel(session.id, execution, !state.busy, model::saveSet)
+                        }
                         Text("Sesión en curso. Finalízala para guardar su duración real y valorar tu rendimiento.")
                         Button(onClick = { confirmFinish = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Finalizar sesión") }
                     }
                     TrainingStatus.COMPLETED -> item {
                         if (state.editingDetails) {
-                            if (routineState != null) SavedRoutinePicker(routineState, !state.busy) { routine ->
+                            if (routineState != null && session.execution == null) SavedRoutinePicker(routineState, !state.busy) { routine ->
                                 model.editDetails(state.details.copy(exercises = routine.exerciseForms()))
                             }
-                            SportDetails(sport, state.details, !state.busy, model::editDetails)
+                            SportDetails(sport, state.details, !state.busy, model::editDetails, allowExercises = session.execution == null)
                             Button(onClick = model::saveDetails, enabled = !state.busy) { Text("Guardar resultados") }
                             TextButton(onClick = model::cancelDetails, enabled = !state.busy) { Text("Cancelar cambios") }
                         } else {
@@ -177,7 +189,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
                         Text("Tu próximo entrenamiento", style = MaterialTheme.typography.titleLarge)
                         Text("Organiza tu agenda o empieza una sesión ahora.")
                         Button(onClick = { model.create(CreationMode.START) }, modifier = Modifier.fillMaxWidth()) { Text("Entrenar ahora") }
-                        OutlinedButton(onClick = { model.create(CreationMode.SCHEDULE) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), modifier = Modifier.fillMaxWidth()) { Text("Programar fecha y hora") }
+                        OutlinedButton(onClick = { model.create(CreationMode.SCHEDULE) }, modifier = Modifier.fillMaxWidth()) { Text("Programar fecha y hora") }
                         TextButton(onClick = { model.create(CreationMode.RECORD) }) { Text("Añadir una sesión ya terminada") }
                         if (routineModel != null) OutlinedButton(onClick = { showRoutines = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Mis rutinas") }
                     }
@@ -225,7 +237,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
             TextButton(onClick = { model.schedule(pickerDate(scheduledAt), picker.hour, picker.minute); pickTime = false }) { Text("Elegir hora") }
         }, dismissButton = { TextButton(onClick = { pickTime = false }) { Text("Cancelar") } })
     }
-    if (confirmFinish) AlertDialog(onDismissRequest = { confirmFinish = false }, title = { Text("¿Has terminado?") }, text = { Text("Guardaremos el tiempo transcurrido desde que empezaste. Después podrás valorar la sesión.") }, confirmButton = { TextButton(onClick = { confirmFinish = false; model.finish() }) { Text("Finalizar") } }, dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text("Seguir entrenando") } })
+    if (confirmFinish) AlertDialog(onDismissRequest = { confirmFinish = false }, title = { Text("¿Has terminado?") }, text = { Text("Guardaremos el tiempo transcurrido y solo las series marcadas como realizadas. Las pendientes no contarán. Después podrás valorar la sesión.") }, confirmButton = { TextButton(onClick = { confirmFinish = false; model.finish() }) { Text("Finalizar") } }, dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text("Seguir entrenando") } })
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("¿Eliminar esta sesión?") }, text = { Text("Esta acción no se puede deshacer.") }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.delete() }) { Text("Eliminar") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } })
     if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false }, title = { Text("¿Descartar el borrador?") }, text = { Text("Los datos aún no se han guardado.") }, confirmButton = { TextButton(onClick = { confirmDiscard = false; model.close() }) { Text("Descartar") } }, dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Seguir editando") } })
 }

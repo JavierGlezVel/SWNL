@@ -1,5 +1,7 @@
 package com.app.swnl.feature.profile
 
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable

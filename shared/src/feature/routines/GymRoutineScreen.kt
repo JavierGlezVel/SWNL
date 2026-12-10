@@ -1,5 +1,9 @@
 package com.app.swnl.feature.routines
 
+import com.app.swnl.core.design.SwnlButton as Button
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +24,7 @@ internal fun GymRoutineLibrary(
     model: GymRoutineViewModel,
     onBack: () -> Unit,
     onUse: (GymRoutine) -> Unit,
+    onStart: (GymRoutine) -> Unit,
 ) {
     var deleting by remember { mutableStateOf<GymRoutine?>(null) }
     var confirmDiscard by remember { mutableStateOf(false) }
@@ -50,7 +55,8 @@ internal fun GymRoutineLibrary(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(routine.name, style = MaterialTheme.typography.titleLarge)
                         routine.exercises.forEach { exercise -> Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${exercise.weightKg} kg") }
-                        Button(onClick = { onUse(routine) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Registrar con esta rutina") }
+                        Button(onClick = { onStart(routine) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Empezar rutina") }
+                        OutlinedButton(onClick = { onUse(routine) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Registrar con esta rutina") }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { model.open(routine) }, enabled = !state.busy) { Text("Editar") }
                             TextButton(onClick = { deleting = routine }, enabled = !state.busy) { Text("Eliminar") }
