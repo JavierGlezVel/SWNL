@@ -35,7 +35,6 @@ private fun DashboardPreview(sport: SportType) {
                         gymExercises = if (sport == SportType.GYM) listOf(com.app.swnl.domain.model.GymExercise("Press", 3, 10, 40.0)) else emptyList(),
                     ),
                 )),
-                onOpenTraining = {},
                 onOpenProfile = {},
             )
         }

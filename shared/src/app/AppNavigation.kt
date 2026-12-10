@@ -680,20 +680,6 @@ private fun AuthenticatedNavigation(
                                     restoreState = true
                                 }
                             },
-                            onOpenTraining = {
-                                navController.navigate(Routes.TRAINING) {
-                                    popUpTo(Routes.HOME) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            onOpenNutrition = {
-                                navController.navigate(Routes.NUTRITION) {
-                                    popUpTo(Routes.HOME) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
                             onOpenProfile = {
                                 navController.navigate(Routes.PROFILE) {
                                     popUpTo(Routes.HOME) { saveState = true }

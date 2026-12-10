@@ -123,6 +123,8 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                 spacedItem { ActivityStatus(state, model::refresh) }
             } else {
                 spacedItem { GoalsPanel(userId, sport, summary.history) }
+                spacedItem { ProgressCharts(summary.history, sport, userId) }
+                spacedItem { com.app.swnl.feature.bodyweight.BodyWeightPanel(userId) }
                 spacedItem {
                     Text("Últimos 7 días", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     ActivityMetrics(summary.recent, sport, accent)

@@ -34,5 +34,6 @@ No cambia el esquema de la base de datos ni se borran registros.
   volver a Inicio, cerrar la app y comprobar persistencia.
 - Compilar y ejecutar tests de Android; validar iOS en CI antes de integrar.
 
-Quedan pendientes las rutinas personalizadas, gráficas de tendencia y mejoras
-avanzadas de progreso. No hay sincronización entre dispositivos.
+Las rutinas personalizadas ya están integradas. Las [gráficas de tendencia](graficas-progreso.md)
+se han implementado en el bloque actual, pendiente de revisión y publicación.
+No hay sincronización entre dispositivos.
