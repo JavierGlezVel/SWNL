@@ -2,6 +2,7 @@ package com.app.swnl.feature.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.swnl.domain.model.*
 import com.app.swnl.domain.model.TrainingStatus
 import com.app.swnl.domain.model.SportType
 import com.app.swnl.domain.model.TrainingSession
@@ -92,7 +93,7 @@ class TrainingViewModel(
         val session = state.value.selected ?: return
         if (state.value.busy || !state.value.editingDetails || session.status != TrainingStatus.COMPLETED) return
         try {
-            val results = state.value.details.sportResults(sport)
+            val results = (if (session.execution == null) state.value.details else state.value.details.copy(exercises = emptyList())).sportResults(sport)
             updateSession(session.copy(distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises))
         } catch (error: IllegalArgumentException) {
             mutableState.value = state.value.copy(actionError = error.message)
@@ -105,6 +106,30 @@ class TrainingViewModel(
             mutableState.value = state.value.copy(scheduledAt = scheduledInstant(date, hour, minute), actionError = null)
         } catch (error: IllegalArgumentException) {
             mutableState.value = state.value.copy(actionError = error.message ?: "Fecha no válida.")
+        }
+    }
+
+    fun startRoutine(routine: GymRoutine) {
+        if (state.value.busy || sport != SportType.GYM) return
+        updateSession(TrainingSession(newId(), sport, routine.name, now(), 1,
+            status = TrainingStatus.ACTIVE, execution = routine.executionSnapshot()))
+    }
+
+    fun saveSet(exerciseIndex: Int, setIndex: Int, reps: String, weight: String, completed: Boolean) {
+        val session = state.value.selected ?: return
+        val execution = session.execution ?: return
+        if (state.value.busy || session.status != TrainingStatus.ACTIVE) return
+        if (exerciseIndex !in execution.exercises.indices || setIndex !in execution.exercises[exerciseIndex].series.indices) return
+        try {
+            val series = ExecutionSet(
+                requireNotNull(reps.trim().toIntOrNull()) { "Introduce repeticiones enteras." },
+                requireNotNull(weight.trim().replace(',', '.').toDoubleOrNull()) { "Introduce un peso válido." }, completed)
+            val exercises = execution.exercises.mapIndexed { i, exercise ->
+                if (i != exerciseIndex) exercise else exercise.copy(series = exercise.series.mapIndexed { j, old -> if (j == setIndex) series else old })
+            }
+            updateSession(session.copy(execution = execution.copy(exercises = exercises)))
+        } catch (error: IllegalArgumentException) {
+            mutableState.value = state.value.copy(actionError = error.message)
         }
     }
 

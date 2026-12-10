@@ -1,5 +1,8 @@
 package com.app.swnl.feature.profile
 
+import com.app.swnl.core.design.SwnlButton as Button
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -204,7 +207,7 @@ fun ProfileScreen(
                 color = SwnlBorder
             ),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = SwnlGreen
+                contentColor = MaterialTheme.colorScheme.primary
             )
         ) {
 

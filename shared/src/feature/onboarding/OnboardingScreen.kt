@@ -1,5 +1,7 @@
 package com.app.swnl.feature.onboarding
 
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

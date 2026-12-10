@@ -1,5 +1,8 @@
 package com.app.swnl.feature.training
 
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -10,14 +13,14 @@ import androidx.compose.ui.unit.dp
 import com.app.swnl.domain.model.*
 
 @Composable
-internal fun SportDetails(sport: SportType, form: TrainingForm, enabled: Boolean, onChange: (TrainingForm) -> Unit) {
+internal fun SportDetails(sport: SportType, form: TrainingForm, enabled: Boolean, onChange: (TrainingForm) -> Unit, allowExercises: Boolean = true) {
     var replaceTemplate by remember { mutableStateOf<GymTemplate?>(null) }
     fun applyTemplate(template: GymTemplate) { onChange(form.copy(exercises = template.exercises.map { ExerciseForm(name = it) })) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Resultados de la sesión", style = MaterialTheme.typography.titleLarge)
         Text("Opcionales: registra solo lo que hayas realizado. Los datos ausentes no se inventan.")
         when (sport) {
-            SportType.GYM -> {
+            SportType.GYM -> if (allowExercises) {
                 Text("Plantillas: punto de partida para registrar ejercicios, no rutinas guardadas.", style = MaterialTheme.typography.bodySmall)
                 gymTemplates.forEach { template ->
                     OutlinedButton(onClick = { if (form.exercises.isEmpty()) applyTemplate(template) else replaceTemplate = template }, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(template.title) }
@@ -62,6 +65,7 @@ internal fun SessionResults(session: TrainingSession) {
     session.distanceMeters?.let { Text("Distancia: ${it / 1000.0} km") }
     session.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
     session.effort?.let { Text("Esfuerzo: $it/10") }
-    session.gymExercises.forEach { Text("${it.name}: ${it.sets} × ${it.reps} · ${it.weightKg} kg") }
-    if (session.gymExercises.isNotEmpty()) Text("Volumen total: ${session.volumeKg} kg")
+    session.execution?.let { Text("Series realizadas: ${it.completedSets}/${it.totalSets}") }
+    session.recordedExercises.forEach { Text("${it.name}: ${it.sets} × ${it.reps} · ${it.weightKg} kg") }
+    if (session.recordedExercises.isNotEmpty()) Text("Volumen total: ${session.volumeKg} kg")
 }

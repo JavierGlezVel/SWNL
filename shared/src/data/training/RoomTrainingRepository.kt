@@ -37,6 +37,7 @@ internal class RoomTrainingRepository(private val dao: TrainingDao, userId: Stri
             perceivedPerformance = session.perceivedPerformance,
             status = session.status.name,
             distanceMeters = session.distanceMeters, effort = session.effort, gymExercisesJson = encodeGymExercises(session.gymExercises),
+            executionJson = encodeExecution(session.execution),
         )
     }
 
@@ -56,4 +57,5 @@ private fun TrainingEntity.toDomain() = TrainingSession(
     perceivedPerformance = perceivedPerformance,
     status = TrainingStatus.valueOf(status),
     distanceMeters = distanceMeters, effort = effort, gymExercises = decodeGymExercises(gymExercisesJson),
+    execution = decodeExecution(executionJson),
 )

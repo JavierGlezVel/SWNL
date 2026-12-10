@@ -13,15 +13,15 @@ internal interface TrainingDao {
     suspend fun find(userId: String, id: String): TrainingEntity?
 
     @Query("""
-        INSERT INTO training_sessions (userId, id, sport, title, startedAtEpochMillis, durationSeconds, notes, perceivedPerformance, status, distanceMeters, effort, gymExercisesJson)
-        VALUES (:userId, :id, :sport, :title, :startedAtEpochMillis, :durationSeconds, :notes, :perceivedPerformance, :status, :distanceMeters, :effort, :gymExercisesJson)
+        INSERT INTO training_sessions (userId, id, sport, title, startedAtEpochMillis, durationSeconds, notes, perceivedPerformance, status, distanceMeters, effort, gymExercisesJson, executionJson)
+        VALUES (:userId, :id, :sport, :title, :startedAtEpochMillis, :durationSeconds, :notes, :perceivedPerformance, :status, :distanceMeters, :effort, :gymExercisesJson, :executionJson)
         ON CONFLICT(userId, id) DO UPDATE SET
             sport = excluded.sport, title = excluded.title,
             startedAtEpochMillis = excluded.startedAtEpochMillis,
-            durationSeconds = excluded.durationSeconds, notes = excluded.notes, perceivedPerformance = excluded.perceivedPerformance, status = excluded.status, distanceMeters = excluded.distanceMeters, effort = excluded.effort, gymExercisesJson = excluded.gymExercisesJson
+            durationSeconds = excluded.durationSeconds, notes = excluded.notes, perceivedPerformance = excluded.perceivedPerformance, status = excluded.status, distanceMeters = excluded.distanceMeters, effort = excluded.effort, gymExercisesJson = excluded.gymExercisesJson, executionJson = excluded.executionJson
     """)
     suspend fun save(userId: String, id: String, sport: String, title: String,
-                     startedAtEpochMillis: Long, durationSeconds: Long, notes: String, perceivedPerformance: Int?, status: String, distanceMeters: Int?, effort: Int?, gymExercisesJson: String?)
+                     startedAtEpochMillis: Long, durationSeconds: Long, notes: String, perceivedPerformance: Int?, status: String, distanceMeters: Int?, effort: Int?, gymExercisesJson: String?, executionJson: String?)
 
     @Query("SELECT COUNT(*) FROM legacy_training_imports WHERE userId = :userId")
     suspend fun wasImported(userId: String): Int

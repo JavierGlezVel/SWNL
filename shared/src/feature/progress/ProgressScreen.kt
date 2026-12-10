@@ -1,5 +1,8 @@
 package com.app.swnl.feature.progress
 
+import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
+import com.app.swnl.core.design.SwnlTextButton as TextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -168,10 +171,10 @@ private fun HistoryCard(session: TrainingSession, accent: Color) {
             training.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
             training.perceivedPerformance?.let { Text("Rendimiento percibido: $it/5") }
             training.effort?.let { Text("Esfuerzo: $it/10") }
-            training.gymExercises.forEach { exercise ->
+            training.recordedExercises.forEach { exercise ->
                 Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${numberText(exercise.weightKg)} kg")
             }
-            if (training.gymExercises.isNotEmpty()) Text("Volumen: ${numberText(training.volumeKg)} kg")
+            if (training.recordedExercises.isNotEmpty()) Text("Volumen: ${numberText(training.volumeKg)} kg")
             if (training.notes.isNotBlank()) Text(training.notes, color = SwnlTextSecondary)
         }
     }
