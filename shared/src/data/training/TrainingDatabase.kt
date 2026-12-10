@@ -13,12 +13,13 @@ import com.app.swnl.domain.repository.TrainingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class, NutritionEntity::class, NutritionTargetsEntity::class], version = 7, exportSchema = true)
+@Database(entities = [TrainingEntity::class, LegacyTrainingImport::class, GymRoutineEntity::class, NutritionEntity::class, NutritionTargetsEntity::class, SportGoalEntity::class], version = 8, exportSchema = true)
 @ConstructedBy(TrainingDatabaseConstructor::class)
 internal abstract class TrainingDatabase : RoomDatabase() {
     abstract fun sessions(): TrainingDao
     abstract fun routines(): GymRoutineDao
     abstract fun nutrition(): NutritionDao
+    abstract fun goals(): SportGoalDao
 }
 
 @Suppress("KotlinNoActualForExpect")
@@ -27,7 +28,7 @@ internal expect object TrainingDatabaseConstructor : RoomDatabaseConstructor<Tra
 }
 
 internal fun buildTrainingDatabase(builder: RoomDatabase.Builder<TrainingDatabase>): TrainingDatabase = builder
-    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5, trainingMigration5To6, trainingMigration6To7)
+    .addMigrations(trainingMigration1To2, trainingMigration2To3, trainingMigration3To4, trainingMigration4To5, trainingMigration5To6, trainingMigration6To7, trainingMigration7To8)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .build()
@@ -74,4 +75,8 @@ internal val trainingMigration5To6 = Migration(5, 6) { connection ->
 
 internal val trainingMigration6To7 = Migration(6, 7) { connection ->
     connection.execSQL("ALTER TABLE training_sessions ADD COLUMN executionJson TEXT")
+}
+
+internal val trainingMigration7To8 = Migration(7, 8) { connection ->
+    connection.execSQL("CREATE TABLE IF NOT EXISTS sport_goals (userId TEXT NOT NULL, id TEXT NOT NULL, sport TEXT NOT NULL, metric TEXT NOT NULL, target REAL NOT NULL, startDay TEXT NOT NULL, endDay TEXT NOT NULL, PRIMARY KEY(userId, id))")
 }

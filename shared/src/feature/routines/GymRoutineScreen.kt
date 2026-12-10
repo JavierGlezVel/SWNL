@@ -1,5 +1,7 @@
 package com.app.swnl.feature.routines
 
+import com.app.swnl.core.design.spacedItem
+
 import com.app.swnl.core.design.SwnlButton as Button
 import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
 import com.app.swnl.core.design.SwnlTextButton as TextButton
@@ -34,7 +36,7 @@ internal fun GymRoutineLibrary(
         contentPadding = PaddingValues(horizontal = 22.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item {
+        spacedItem {
             TextButton(onClick = { if (form == null) onBack() else confirmDiscard = true }, enabled = !state.busy) {
                 Text(if (form == null) "Volver a Entrenar" else "Cancelar edición")
             }
@@ -42,7 +44,7 @@ internal fun GymRoutineLibrary(
             Text("Guarda tus ejercicios habituales y reutilízalos al registrar una sesión.")
         }
         if (form == null) {
-            item {
+            spacedItem {
                 Button(onClick = model::create, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Crear rutina") }
                 if (state.loading) CircularProgressIndicator()
                 if (state.loadError != null) {
@@ -65,7 +67,7 @@ internal fun GymRoutineLibrary(
                 }
             }
         } else {
-            item {
+            spacedItem {
                 RoutineField(form.name, { model.edit(form.copy(name = it)) }, "Nombre de la rutina", !state.busy)
                 if (form.exercises.size == 1 && form.exercises.single() == ExerciseForm()) {
                     Text("Partir de una plantilla (opcional)")
@@ -88,12 +90,12 @@ internal fun GymRoutineLibrary(
                     }
                 }
             }
-            item {
+            spacedItem {
                 OutlinedButton(onClick = { model.edit(form.copy(exercises = form.exercises + ExerciseForm())) }, enabled = !state.busy && form.exercises.size < 50, modifier = Modifier.fillMaxWidth()) { Text("Añadir ejercicio") }
             }
         }
-        if (state.actionError != null) item { Text(state.actionError, color = MaterialTheme.colorScheme.error) }
-        if (form != null) item {
+        if (state.actionError != null) spacedItem { Text(state.actionError, color = MaterialTheme.colorScheme.error) }
+        if (form != null) spacedItem {
             Button(onClick = model::save, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(if (state.busy) "Guardando…" else "Guardar rutina") }
             TextButton(onClick = { confirmDiscard = true }, enabled = !state.busy) { Text("Cancelar") }
         }
