@@ -7,7 +7,7 @@ sincroniza con Supabase. Consulta [onboarding](onboarding.md).
 
 ## Requisitos
 
-Docker Desktop abierto, Node.js/npm, Python 3, Android SDK/ADB y un emulador.
+Docker Desktop abierto, Node.js/npm, Python 3.11+, Android SDK/ADB y un emulador.
 Ejecuta los comandos desde la raíz del repositorio.
 
 ## Linux
@@ -16,10 +16,7 @@ Ejecuta los comandos desde la raíz del repositorio.
 # Si utilizas el motor de Docker Desktop:
 export DOCKER_HOST="unix://$HOME/.docker/desktop/docker.sock"
 export PATH="$HOME/Android/Sdk/platform-tools:$PATH"
-npx --yes supabase@3.2.0 start
-python3 scripts/configure_supabase.py --local
-adb -s emulator-5554 reverse tcp:54321 tcp:54321
-adb -s emulator-5554 reverse tcp:45324 tcp:54324
+python3 scripts/start_dev.py
 ./kotlin build -p android
 adb -s emulator-5554 install -r build/tasks/_androidApp_buildAndroidDebug/gradle-project-debug.apk
 adb -s emulator-5554 shell am start -n com.app.swnl/.MainActivity
@@ -34,16 +31,16 @@ proyecto en otro motor sobre los mismos puertos.
 Con Docker Desktop, ADB y el emulador disponibles:
 
 ```powershell
-py scripts/start_dev.py --base-port 54320
+py scripts/start_dev.py
 .\kotlin.bat run -m androidApp
 ```
 
-**Usa `--base-port 54320` con la configuración versionada actual.** Los puertos
-están fijados en `supabase/config.toml`: el API usa 54321, Studio 54323 y Mailpit
-54324. El valor predeterminado 45320 del script no coincide con ese archivo.
-Sus variables de entorno no sustituyen los números literales del TOML. Si hay
-conflictos, libera los puertos o configura de forma coherente el TOML, el script
-y los túneles; no basta con cambiar únicamente `--base-port`.
+El script lee los puertos de `supabase/config.toml`: API 54321, Studio 54323 y
+Mailpit 54324 con la configuración versionada. No necesita `--base-port`.
+Esa opción solo comprueba que la base coincide con el TOML; no cambia los
+puertos del servidor. Si hay conflictos, libera los puertos o modifica el TOML
+antes de arrancar. Al cambiar puertos, revisa también las URLs de autenticación
+y la configuración de iOS; los túneles Android se ajustan automáticamente.
 
 ## Direcciones y configuración
 
@@ -100,4 +97,5 @@ npx --yes supabase@3.2.0 stop
 ```
 
 Evita reiniciar la base con borrado de datos si quieres conservar tus cuentas.
-La integración remota y la edición del perfil son bloques posteriores.
+Los datos deportivos siguen siendo locales; la edición del perfil ya está disponible.
+Consulta el [recorrido de demostración y cierre](demostracion-mvp.md).
