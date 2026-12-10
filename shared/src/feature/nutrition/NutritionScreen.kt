@@ -119,7 +119,7 @@ fun NutritionScreen(userId: String) {
                                 HorizontalDivider(color = SwnlBorder)
                                 Text(entry.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text("${entry.calories} kcal · P ${numberText(entry.protein)} g · C ${numberText(entry.carbs)} g · G ${numberText(entry.fat)} g", style = MaterialTheme.typography.bodyMedium)
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(onClick = { model.openMeal(entry) }, enabled = enabled) { Text("Editar") }
                                     TextButton(onClick = { deleting = entry }, enabled = enabled) { Text("Eliminar", color = SwnlError) }
                                 }

@@ -1,6 +1,9 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.app.swnl.feature.training
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+
 import com.app.swnl.core.design.spacedItem
 
 import com.app.swnl.core.design.SwnlButton as Button
@@ -73,7 +76,7 @@ fun TrainingScreen(sport: SportType, model: TrainingViewModel, state: TrainingSt
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         spacedItem {
-            Text(if (state.creating) "Prepara tu sesión" else if (state.selected != null) "Tu sesión" else "Entrenar", style = MaterialTheme.typography.headlineLarge)
+            Text(if (state.creating) "Prepara tu sesión" else if (state.selected != null) "Tu sesión" else "Entrenar", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Text(sport.title, color = MaterialTheme.colorScheme.primary)
         }
         when {

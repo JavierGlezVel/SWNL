@@ -34,6 +34,8 @@ cambio horario se rechaza mediante el conversor compartido de planificación.
   inválidas, conservación de resultados/series/segundos, protección del tiempo
   de sesiones activas, progreso, fallo de escritura, reintento y doble pulsación.
 - `./kotlin build -p android`: correcto; APK instalado conservando los datos.
-- Comprobado el acceso a Entrenar en el emulador. Recorrido manual completo de
-  edición/guardado/reapertura pendiente; no se guardaron sesiones de prueba.
+- Comprobado en Android: crear sesión programada temporal, corregir duración
+  de 30 a 45 minutos, guardar y reiniciar la app. Persistencia confirmada en
+  Programadas; registro temporal eliminado al terminar. Otros recorridos de
+  la lista manual siguen pendientes.
 - iOS pendiente de CI cuando se autorice publicar este bloque.

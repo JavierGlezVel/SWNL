@@ -456,9 +456,10 @@ metas y espaciado). Ambas superaron Gitflow, Android e iOS.
 ### Bloques en curso
 
 - **Accesibilidad:** commit `6de1fdb`, publicado en `features/accesibilidad-interfaz`,
-  [PR #21](https://github.com/JavierGlezVel/SWNL/pull/21). Pendiente de integración.
+  [PR #21](https://github.com/JavierGlezVel/SWNL/pull/21), integrada en `develop`
+  (`cdef61e`) con Gitflow, Android e iOS superados.
   Navegación con etiquetas completas al ampliar texto, controles y semántica.
-- **Edición del diario:** `features/edicion-sesiones`, cambios locales para revisión.
+- **Edición del diario:** `features/edicion-sesiones`, commit `c73ed6c`, autorizado para publicación.
   Reprogramar y corregir nombre, fecha, duración y notas sin perder resultados.
   En una sesión activa solo se modifica nombre/notas, conservando el cronómetro.
   Ver [edición de sesiones](docs/desarrollo/edicion-sesiones.md).
@@ -466,7 +467,7 @@ metas y espaciado). Ambas superaron Gitflow, Android e iOS.
 ### Lista de cierre, por orden
 
 1. Validar y revisar la edición del diario; publicar e integrar cuando se autorice.
-2. Integrar accesibilidad tras superar sus comprobaciones obligatorias.
+2. Accesibilidad integrada: continuar la revisión manual de lectores de pantalla.
 3. Recorrer de principio a fin en Android registro, confirmación por correo,
    recuperación de contraseña, reinicio de la app, cambio de cuenta, los tres
    deportes, rutinas, metas y nutrición. Registrar evidencia y corregir fallos.
