@@ -28,20 +28,20 @@ la aplicación publicada no necesita Docker ni un ordenador encendido.
 
 ## Capturas
 
-Capturas de la versión 1.0.0; la 1.1.0 añade el logo en Inicio y la foto de perfil.
+Bienvenida, Inicio y Perfil actualizados a la versión 1.1.0.
 
 <table>
   <tr><th>Bienvenida</th><th>Inicio</th><th>Entrenamientos</th></tr>
   <tr>
-    <td><img src="assets/screenshots/bienvenida.png" alt="Bienvenida con acceso al registro e inicio de sesión" width="240"></td>
-    <td><img src="assets/screenshots/inicio.png" alt="Inicio con objetivo personal y resumen de actividad" width="240"></td>
+    <td><img src="assets/screenshots/bienvenida.png" alt="Bienvenida con el logo de SWNL y acceso al registro e inicio de sesión" width="240"></td>
+    <td><img src="assets/screenshots/inicio.png" alt="Inicio con el logo de SWNL, objetivo personal y resumen de actividad" width="240"></td>
     <td><img src="assets/screenshots/entrenamientos.png" alt="Entrenamientos con sesiones activas, programadas e historial" width="240"></td>
   </tr>
   <tr><th>Progreso</th><th>Nutrición</th><th>Perfil</th></tr>
   <tr>
     <td><img src="assets/screenshots/progreso.png" alt="Progreso con metas y filtros de métricas y periodos" width="240"></td>
     <td><img src="assets/screenshots/nutricion.png" alt="Diario de nutrición con selector de fecha y resumen del día" width="240"></td>
-    <td><img src="assets/screenshots/perfil.png" alt="Perfil con datos personales, objetivo y deporte principal" width="240"></td>
+    <td><img src="assets/screenshots/perfil.png" alt="Perfil con opción para añadir foto, datos personales y objetivo deportivo" width="240"></td>
   </tr>
 </table>
 
