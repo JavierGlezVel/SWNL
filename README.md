@@ -28,7 +28,7 @@ la aplicación publicada no necesita Docker ni un ordenador encendido.
 
 ## Capturas
 
-Bienvenida, Inicio y Perfil actualizados a la versión 1.1.0.
+Bienvenida, Inicio y Perfil actualizados a la versión 1.1.2.
 
 <table>
   <tr><th>Bienvenida</th><th>Inicio</th><th>Entrenamientos</th></tr>
@@ -79,7 +79,7 @@ En Windows utiliza `kotlin.bat` en lugar de `./kotlin`. El wrapper descarga las
 herramientas necesarias en la primera ejecución. La APK generada queda en
 `build/tasks/_androidApp_buildAndroidDebug/gradle-project-debug.apk`.
 
-También puedes instalar la [APK de SWNL 1.1.0](https://github.com/JavierGlezVel/SWNL/releases/download/v1.1.0/SWNL-1.1.0.apk).
+También puedes instalar la [APK de SWNL 1.1.2](https://github.com/JavierGlezVel/SWNL/releases/download/v1.1.2/SWNL-1.1.2.apk).
 Para crear una cuenta, abre el correo de confirmación en el móvil donde instalaste SWNL.
 
 ### iOS
