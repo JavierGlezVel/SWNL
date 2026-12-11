@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -86,27 +85,7 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                Box(
-                    modifier = Modifier
-                        .size(
-                            88.dp
-                        )
-                        .clip(
-                            CircleShape
-                        )
-                        .background(
-                            SwnlGreen
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = "SW",
-                        color = SwnlBackground,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
+                com.app.swnl.core.components.SwnlLogo(Modifier.size(100.dp))
 
                 Spacer(
                     modifier = Modifier.height(

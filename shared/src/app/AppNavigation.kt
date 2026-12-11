@@ -635,6 +635,7 @@ private fun AuthenticatedNavigation(
                         val unitsState by unitsModel.state.collectAsStateWithLifecycle()
 
                         ProfileScreen(
+                            userId = session.userId,
                             email = session.email,
                             profile = profile,
                             isBusy = form.busy,

@@ -152,7 +152,7 @@ class SupabaseAuthRepository(
         if (!configured) {
 
             throw AuthFailure(
-                "Supabase todavía no está configurado. Consulta docs/desarrollo/supabase-local.md."
+                "Supabase todavía no está configurado. Consulta README.md."
             )
         }
 

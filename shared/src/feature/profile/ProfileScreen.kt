@@ -7,13 +7,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,6 +22,7 @@ import com.app.swnl.domain.model.UserProfile
 
 @Composable
 fun ProfileScreen(
+    userId: String,
     email: String,
     profile: UserProfile,
     isBusy: Boolean,
@@ -76,48 +75,7 @@ fun ProfileScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(70.dp)
-                    .background(
-                        color = SwnlGreen,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-
-                Text(
-                    text = profile.name
-                        .take(2)
-                        .uppercase(),
-                    color = SwnlBackground,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 24.sp
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-
-                Text(
-                    text = profile.name,
-                    color = SwnlTextPrimary,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
-                Text(
-                    text = profile.sport.title,
-                    color = SwnlGreen,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-        }
+        ProfilePhoto(userId, profile.name, profile.sport.title, enabled = !isBusy && !editBusy)
 
         Spacer(Modifier.height(28.dp))
 

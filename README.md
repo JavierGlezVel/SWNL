@@ -15,18 +15,20 @@ entre Android e iOS.
 ## Qué permite hacer
 
 - Crear una cuenta, iniciar sesión y recuperar la contraseña.
-- Configurar el perfil deportivo, los objetivos y las unidades.
+- Configurar el perfil deportivo con foto, objetivos y unidades.
 - Programar entrenamientos, iniciar sesiones y consultar el historial.
 - Crear rutinas de gimnasio y registrar series, repeticiones y peso.
 - Registrar carreras y sesiones de fútbol con sus métricas y valoraciones.
 - Consultar metas y gráficas de progreso por periodo.
 - Llevar un registro de peso corporal, comidas y agua.
 
-Los datos deportivos se guardan **en el dispositivo, separados por cuenta**.
+Los datos deportivos y la foto de perfil se guardan **en el dispositivo, separados por cuenta**.
 No se sincronizan entre móviles. Supabase gestiona la autenticación por Internet;
 la aplicación publicada no necesita Docker ni un ordenador encendido.
 
 ## Capturas
+
+Capturas de la versión 1.0.0; la 1.1.0 añade el logo en Inicio y la foto de perfil.
 
 <table>
   <tr><th>Bienvenida</th><th>Inicio</th><th>Entrenamientos</th></tr>
@@ -77,7 +79,7 @@ En Windows utiliza `kotlin.bat` en lugar de `./kotlin`. El wrapper descarga las
 herramientas necesarias en la primera ejecución. La APK generada queda en
 `build/tasks/_androidApp_buildAndroidDebug/gradle-project-debug.apk`.
 
-También puedes instalar la [APK de demostración](https://github.com/JavierGlezVel/SWNL/releases/download/v1.0.0/SWNL-1.0.0-demo.apk).
+También puedes instalar la [APK de SWNL 1.1.0](https://github.com/JavierGlezVel/SWNL/releases/download/v1.1.0/SWNL-1.1.0.apk).
 Para crear una cuenta, abre el correo de confirmación en el móvil donde instalaste SWNL.
 
 ### iOS
@@ -119,7 +121,7 @@ python3 -m unittest discover -s scripts/tests -v
 ./kotlin test -p iosSimulatorArm64
 ```
 
-La validación local incluye **133 tests Android y 8 tests Python**. GitHub Actions
+La validación local incluye **137 tests Android y 8 tests Python**. GitHub Actions
 comprueba Android e iOS antes de integrar cambios. Hemos probado los recorridos
 principales en un emulador Android API 37; quedan por ampliar las pruebas en móviles
 físicos, iOS y lectores de pantalla.
