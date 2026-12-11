@@ -1,0 +1,23 @@
+SWNL 1.0.0 — Grupo P18
+Etiqueta prevista: v1.0.0. El commit exacto y los resultados de CI se registran
+en GitHub Release al finalizar las integraciones.
+
+Primera versión del diario deportivo SWNL para gimnasio, running y fútbol.
+Incluye autenticación con Supabase remoto, planificación y registro de sesiones,
+rutinas, metas, progreso, peso corporal y nutrición. Icono SWNL propio generado
+con asistencia de IA y aprobado por el equipo.
+
+Android: mínimo 8.0 (API 26). La APK de demostración utiliza firma de depuración.
+No requiere Docker ni un ordenador encendido. Internet es necesario para Auth.
+Abrir los correos de confirmación y recuperación en el dispositivo con SWNL.
+Los datos deportivos se almacenan localmente y no se sincronizan entre móviles.
+
+Recursos previstos:
+- SWNL-1.0.0-demo.apk
+- SWNL-1.0.0-demo.apk.sha256
+
+Validación local: 133 tests Android y 8 tests Python correctos.
+La integración exige Gitflow, Android tests e iOS tests en GitHub Actions.
+
+Pendiente de comprobación manual: teléfono Android físico y otra red, iOS,
+TalkBack y VoiceOver. La entrega académica requiere además memoria y evidencias.
