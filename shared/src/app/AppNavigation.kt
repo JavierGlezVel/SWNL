@@ -707,35 +707,39 @@ private fun AuthenticatedNavigation(
 private fun MainNavigationBar(currentRoute: String?, onNavigate: (MainDestination) -> Unit) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val labelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-    val labelWidth = mainDestinations.maxOf { measurer.measure(it.title, labelStyle).size.width }
-    val minimumWidth = with(density) { labelWidth.toDp() } + 24.dp
+    val baseLabelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
     Surface(color = SwnlSurface) {
         BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets)) {
-            // Balance the rows when enlarged labels no longer fit in a single row.
-            val capacity = (maxWidth / minimumWidth).toInt().coerceIn(1, mainDestinations.size)
-            val rowCount = (mainDestinations.size + capacity - 1) / capacity
-            val rowSize = (mainDestinations.size + rowCount - 1) / rowCount
-            Column {
-                mainDestinations.chunked(rowSize).forEach { destinations ->
-                    NavigationBar(containerColor = SwnlSurface, tonalElevation = 0.dp, windowInsets = WindowInsets(0, 0, 0, 0)) {
-                        destinations.forEach { destination ->
-                            val selected = currentRoute == destination.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { if (!selected) onNavigate(destination) },
-                                icon = { Icon(destination.icon, contentDescription = null) },
-                                label = { Text(destination.title, style = labelStyle, maxLines = 1) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = SwnlBackground,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primary,
-                                    unselectedIconColor = SwnlTextSecondary,
-                                    unselectedTextColor = SwnlTextSecondary,
-                                ),
-                            )
+            // Keep all destinations in one row, adapting visuals rather than touch targets.
+            val itemWidth = (maxWidth - 16.dp) / mainDestinations.size
+            val labelWidthPx = with(density) { (itemWidth - 24.dp).coerceAtLeast(1.dp).toPx() }
+            val labelStyle = remember(baseLabelStyle, labelWidthPx, density, measurer) {
+                (100 downTo 1).firstNotNullOf { percent ->
+                    val candidate = baseLabelStyle.copy(fontSize = baseLabelStyle.fontSize * (percent / 100f))
+                    candidate.takeIf {
+                        percent == 1 || mainDestinations.all { destination ->
+                            measurer.measure(destination.title, candidate, softWrap = false, maxLines = 1).size.width <= labelWidthPx
                         }
                     }
+                }
+            }
+            val iconSize = (itemWidth * 0.32f).coerceIn(18.dp, 24.dp)
+            NavigationBar(containerColor = SwnlSurface, tonalElevation = 0.dp, windowInsets = WindowInsets(0, 0, 0, 0)) {
+                mainDestinations.forEach { destination ->
+                    val selected = currentRoute == destination.route
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { if (!selected) onNavigate(destination) },
+                        icon = { Icon(destination.icon, contentDescription = null, modifier = Modifier.size(iconSize)) },
+                        label = { Text(destination.title, style = labelStyle, maxLines = 1, softWrap = false) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = SwnlBackground,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primary,
+                            unselectedIconColor = SwnlTextSecondary,
+                            unselectedTextColor = SwnlTextSecondary,
+                        ),
+                    )
                 }
             }
         }
