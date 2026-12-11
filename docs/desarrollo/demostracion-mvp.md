@@ -60,6 +60,9 @@ lista de pasos no significa que se hayan ejecutado.
 
 ## Evidencia disponible y pendiente
 
+La pasada final en curso está registrada en
+[validación final](validacion-final.md), con resultados y límites por comprobación.
+
 | Comprobación | Resultado registrado |
 | --- | --- |
 | Suite compartida/Android de edición | 128 tests locales superados tras añadir gráficas y peso; ver sus documentos. |

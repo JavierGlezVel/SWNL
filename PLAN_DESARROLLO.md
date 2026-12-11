@@ -448,7 +448,7 @@ antiguas que todavía presentaban como pendientes funciones ya integradas.
 | Fútbol | Registro de sesiones, nombres sugeridos por tipo, duración, notas, esfuerzo y evolución. |
 | Nutrición | Comidas, agua, objetivos manuales y calendario mensual. |
 | Progreso | Métricas reales, historial, gráfica de rendimiento y metas por cuenta/deporte. |
-| Persistencia | Room 8 en develop; migraciones a 9 y 10 en revisión, con peso y valoraciones de fútbol y separación por cuenta. Datos deportivos locales, sin sincronización entre dispositivos. |
+| Persistencia | Room 10 en develop, con peso y valoraciones de fútbol y separación por cuenta. Datos deportivos locales, sin sincronización entre dispositivos. |
 
 Referencias recientes: PR #19 (`92ad83f`, rutinas y controles), PR #20 (`744b0cd`,
 metas y espaciado). Ambas superaron Gitflow, Android e iOS.
@@ -465,17 +465,21 @@ metas y espaciado). Ambas superaron Gitflow, Android e iOS.
   En una sesión activa solo se modifica nombre/notas, conservando el cronómetro.
   Ver [edición de sesiones](docs/desarrollo/edicion-sesiones.md).
 
-- **Gráficas de Progreso:** implementadas en `features/validacion-mvp`, autorizadas para publicación.
-  Filtros de 7/30/90 días, evolución por deporte y valores consultables como texto.
+- **Gráficas de Progreso, peso y fútbol:** integrados mediante la
+  [PR #23](https://github.com/JavierGlezVel/SWNL/pull/23), merge `743d6b6`, con
+  Gitflow, Android e iOS superados. Selector de gráfica, filtros de 7/30/90 días,
+  historial inicial de cinco sesiones y valores consultables como texto.
   Ver [detalle y validación](docs/desarrollo/graficas-progreso.md).
+
+- **Validación final:** en curso en `features/validacion-final`.
+  Ver [evidencias y pendientes](docs/desarrollo/validacion-final.md).
 
 ### Lista de cierre, por orden
 
-1. Revisar y validar las nuevas gráficas de Progreso antes de publicar el bloque.
-   La edición del diario ya está integrada. El [historial de peso corporal](docs/desarrollo/peso-corporal.md)
-   está implementado en el bloque actual, pendiente de revisión. Las [valoraciones físicas/técnicas de fútbol](docs/desarrollo/valoraciones-futbol.md)
-   y sus gráficas ya están implementadas localmente, pendientes de revisión y publicación.
-   El siguiente paso es la validación final, no añadir nuevas funcionalidades.
+1. Completar la validación final documentada. La edición del diario, el
+   [historial de peso corporal](docs/desarrollo/peso-corporal.md) y las
+   [valoraciones físicas/técnicas de fútbol](docs/desarrollo/valoraciones-futbol.md)
+   ya están integrados. No quedan funcionalidades nuevas previstas en este bloque.
 2. Accesibilidad integrada: continuar la revisión manual de lectores de pantalla.
 3. Recorrer de principio a fin en Android registro, confirmación por correo,
    recuperación de contraseña, reinicio de la app, cambio de cuenta, los tres
@@ -484,8 +488,8 @@ metas y espaciado). Ambas superaron Gitflow, Android e iOS.
    principales. Requiere macOS/dispositivo Apple; la CI no valida toda la interfaz.
 5. Revisión auditiva con TalkBack/VoiceOver y texto ampliado. La revisión visual
    Android al 100 % y 150 % ya se hizo para accesibilidad; no sustituye al lector.
-6. Guía de [demostración/defensa](docs/desarrollo/demostracion-mvp.md) preparada
-   en `features/validacion-mvp`, pendiente de revisión. El mismo bloque corrige
+6. Guía de [demostración/defensa](docs/desarrollo/demostracion-mvp.md) integrada
+   mediante la PR #23. El mismo bloque corrige
    el arranque local para leer los puertos reales de Supabase.
 7. Configurar el [servidor accesible para la APK](docs/desarrollo/apk-y-servidor.md).
    Docker local no sirve para distribuirla de forma independiente.
