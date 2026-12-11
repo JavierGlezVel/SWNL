@@ -8,7 +8,7 @@ fechas del calendario local, incluso cuando hay cambio de horario.
 | --- | --- |
 | Gimnasio | Mayor peso por serie del ejercicio seleccionado y volumen diario total. |
 | Running | Ritmo medio diario ponderado por distancia y distancia semanal. |
-| Fútbol | Sesiones diarias, minutos por día entrenado y esfuerzo medio diario. |
+| Fútbol | Sesiones diarias, minutos, esfuerzo y valoraciones física/técnica medias diarias. |
 | Todos | Rendimiento percibido medio diario, sobre 5. |
 
 Solo entran sesiones finalizadas del deporte y cuenta activos. Las fechas futuras
@@ -38,9 +38,9 @@ antes de integrar. Recorrido manual: abrir Progreso en cada deporte, cambiar los
 tres periodos, elegir ejercicio en gimnasio y desplegar «Ver datos». Editar una
 sesión finalizada y comprobar que la gráfica se actualiza sin duplicarla.
 
-No se añaden campos de valoración física/técnica de fútbol ni peso corporal:
-son funciones pendientes separadas. Tampoco se añaden datos de demostración a
-la cuenta ni se cambia el esquema de Room. Las gráficas usan kg, km y min/km,
+Los bloques posteriores añaden [peso corporal](peso-corporal.md) y
+[valoraciones de fútbol](valoraciones-futbol.md), con sus migraciones de Room.
+No se añaden datos de demostración a la cuenta. Las gráficas usan kg, km y min/km,
 como los resultados deportivos actuales.
 
 ### Resultado local del bloque

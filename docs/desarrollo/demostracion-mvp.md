@@ -38,7 +38,9 @@ una cuenta ajena para preparar la demostración.
 4. Editar nombre, notas o duración de una sesión finalizada. Verificar que sus
    resultados y valoración siguen presentes y que las métricas se recalculan.
    En una activa, la edición no debe alterar el cronómetro.
-5. En fútbol, registrar una sesión, finalizar y valorar. Comprobar que los datos
+5. En fútbol, registrar una sesión, finalizar y valorar por separado rendimiento,
+   físico y técnica. Comprobar sus gráficas, editar y quitar una valoración sin
+   cambiar las demás. Comprobar que los datos
    del deporte anterior siguen disponibles al volver a él.
 6. Crear una meta, completar actividad que contribuya y revisar su progreso.
    Las sesiones programadas o activas no deben contar como completadas.

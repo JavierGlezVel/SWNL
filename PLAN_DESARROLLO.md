@@ -448,7 +448,7 @@ antiguas que todavía presentaban como pendientes funciones ya integradas.
 | Fútbol | Registro de sesiones, nombres sugeridos por tipo, duración, notas, esfuerzo y evolución. |
 | Nutrición | Comidas, agua, objetivos manuales y calendario mensual. |
 | Progreso | Métricas reales, historial, gráfica de rendimiento y metas por cuenta/deporte. |
-| Persistencia | Room 8 en develop; migración a 9 en revisión, con historial de peso y separación por cuenta. Datos deportivos locales, sin sincronización entre dispositivos. |
+| Persistencia | Room 8 en develop; migraciones a 9 y 10 en revisión, con peso y valoraciones de fútbol y separación por cuenta. Datos deportivos locales, sin sincronización entre dispositivos. |
 
 Referencias recientes: PR #19 (`92ad83f`, rutinas y controles), PR #20 (`744b0cd`,
 metas y espaciado). Ambas superaron Gitflow, Android e iOS.
@@ -473,9 +473,9 @@ metas y espaciado). Ambas superaron Gitflow, Android e iOS.
 
 1. Revisar y validar las nuevas gráficas de Progreso antes de publicar el bloque.
    La edición del diario ya está integrada. El [historial de peso corporal](docs/desarrollo/peso-corporal.md)
-   está implementado en el bloque actual, pendiente de revisión. Faltan las
-   valoraciones físicas/técnicas separadas de fútbol mencionadas en el plan;
-   no confundirlas con el rendimiento percibido general ya disponible.
+   está implementado en el bloque actual, pendiente de revisión. Las [valoraciones físicas/técnicas de fútbol](docs/desarrollo/valoraciones-futbol.md)
+   y sus gráficas ya están implementadas localmente, pendientes de revisión y publicación.
+   El siguiente paso es la validación final, no añadir nuevas funcionalidades.
 2. Accesibilidad integrada: continuar la revisión manual de lectores de pantalla.
 3. Recorrer de principio a fin en Android registro, confirmación por correo,
    recuperación de contraseña, reinicio de la app, cambio de cuenta, los tres

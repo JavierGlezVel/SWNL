@@ -11,6 +11,7 @@ internal data class ProgressTrends(
     val pace: List<TrendPoint>, val weeklyDistance: List<TrendPoint>,
     val performance: List<TrendPoint>, val effort: List<TrendPoint>,
     val exercises: List<String>,
+    val physical: List<TrendPoint>, val technical: List<TrendPoint>,
 )
 
 /** Calendar-day window including today; missing measurements never become zero. */
@@ -50,6 +51,8 @@ internal fun progressTrends(
         },
         weeklyDistance = weeks.entries.sortedBy { it.key }.map { (date, runs) -> TrendPoint(date, runs.sumOf { it.distanceMeters!!.toLong() } / 1000.0) },
         performance = measured { average(it.mapNotNull { session -> session.perceivedPerformance }) },
+        physical = measured { average(it.mapNotNull { session -> session.physicalRating }) },
+        technical = measured { average(it.mapNotNull { session -> session.technicalRating }) },
         effort = measured { average(it.mapNotNull { session -> session.effort }) },
         exercises = entries.flatMap { it.recordedExercises }.map { it.name.trim() }.sorted().distinctBy { it.lowercase() },
     )

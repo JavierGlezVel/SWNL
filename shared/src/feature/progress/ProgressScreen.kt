@@ -175,6 +175,8 @@ private fun HistoryCard(session: TrainingSession, accent: Color) {
             training.distanceMeters?.let { Text("Distancia: ${numberText(it / 1000.0)} km") }
             training.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
             training.perceivedPerformance?.let { Text("Rendimiento percibido: $it/5") }
+            training.physicalRating?.let { Text("Valoración física: $it/5") }
+            training.technicalRating?.let { Text("Valoración técnica: $it/5") }
             training.effort?.let { Text("Esfuerzo: $it/10") }
             training.recordedExercises.forEach { exercise ->
                 Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${numberText(exercise.weightKg)} kg")

@@ -58,6 +58,8 @@ internal fun ProgressCharts(history: List<TrainingSession>, sport: SportType, us
                 TrendCard("Sesiones por día", data.sessions, "sesiones", accent)
                 TrendCard("Minutos por día entrenado", data.minutes, "min", accent)
                 TrendCard("Esfuerzo medio diario", data.effort, "/10", accent, maximum = 10.0)
+                TrendCard("Valoración física media diaria", data.physical, "/5", accent, maximum = 5.0)
+                TrendCard("Valoración técnica media diaria", data.technical, "/5", accent, maximum = 5.0)
             }
         }
         TrendCard("Rendimiento percibido medio diario", data.performance, "/5", accent, maximum = 5.0)

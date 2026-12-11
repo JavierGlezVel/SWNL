@@ -95,7 +95,8 @@ class TrainingViewModel(
         if (state.value.busy || !state.value.editingDetails || session.status != TrainingStatus.COMPLETED) return
         try {
             val results = (if (session.execution == null) state.value.details else state.value.details.copy(exercises = emptyList())).sportResults(sport)
-            updateSession(session.copy(distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises))
+            updateSession(session.copy(distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises,
+                    physicalRating = results.physicalRating, technicalRating = results.technicalRating))
         } catch (error: IllegalArgumentException) {
             mutableState.value = state.value.copy(actionError = error.message)
         }
@@ -245,7 +246,8 @@ class TrainingViewModel(
                 }
                 repository.save(TrainingSession(newId(), sport, draft.title.trim(), start, minutes * 60, draft.notes,
                     if (status == TrainingStatus.COMPLETED) draft.perceivedPerformance else null, status,
-                    distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises))
+                    distanceMeters = results.distanceMeters, effort = results.effort, gymExercises = results.exercises,
+                    physicalRating = results.physicalRating, technicalRating = results.technicalRating))
                 mutableState.value = state.value.copy(busy = false, creating = false, details = TrainingForm(exercises = emptyList()), title = "", minutes = "", notes = "", perceivedPerformance = null)
             } catch (error: CancellationException) { throw error
             } catch (error: Exception) {
