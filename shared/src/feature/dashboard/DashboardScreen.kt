@@ -1,7 +1,5 @@
 package com.app.swnl.feature.dashboard
 
-import com.app.swnl.core.design.SwnlButton as Button
-import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
 import com.app.swnl.core.design.SwnlTextButton as TextButton
 
 import androidx.compose.foundation.BorderStroke
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -40,12 +37,10 @@ import com.app.swnl.domain.model.UserProfile
 @Composable
 fun DashboardScreen(
     profile: UserProfile,
-    onOpenTraining: () -> Unit,
     onOpenProfile: () -> Unit,
     activity: DashboardActivityState = DashboardActivityState(),
     onRetryActivity: () -> Unit = {},
     onOpenProgress: () -> Unit = {},
-    onOpenNutrition: (() -> Unit)? = null,
 ) {
     val content = dashboardContent(profile)
     val accent = when (profile.sport) {
@@ -74,22 +69,10 @@ fun DashboardScreen(
                 accentColor = accent,
             )
 
-            DashboardActivityCard(activity, accent, onOpenTraining, onRetryActivity)
-
-            if (onOpenNutrition != null) {
-                Card(Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SwnlSurfaceElevated),
-                    border = BorderStroke(1.dp, SwnlBlue.copy(alpha = 0.5f)),
-                    shape = MaterialTheme.shapes.large) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("BIENESTAR", color = SwnlBlue, style = MaterialTheme.typography.labelLarge)
-                        Text("Tu diario de nutrición", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                        Text("Consulta tus comidas, hidratación y objetivos diarios.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = onOpenNutrition, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text("Abrir nutrición")
-                        }
-                    }
-                }
+            if (activity.loading) Text("Cargando tu actividad…")
+            activity.error?.let { error ->
+                Text(error, color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onRetryActivity) { Text("Reintentar") }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -125,39 +108,6 @@ fun DashboardScreen(
 
             TextButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Ver mi perfil deportivo")
-            }
-        }
-    }
-}
-
-@Composable
-private fun DashboardActivityCard(activity: DashboardActivityState, accent: Color, onOpenTraining: () -> Unit, onRetry: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = SwnlSurfaceElevated,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Última sesión", color = accent, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            when {
-                activity.loading -> Text("Cargando tu actividad…")
-                activity.error != null -> {
-                    Text(activity.error, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetry) { Text("Reintentar") }
-                }
-                activity.latest == null -> Text("Todavía no has registrado sesiones de este deporte.")
-                else -> {
-                    val latest = requireNotNull(activity.latest)
-                    Text(latest.title, style = MaterialTheme.typography.titleMedium)
-                    Text("${com.app.swnl.feature.training.durationLabel(latest.durationSeconds)} · ${com.app.swnl.feature.training.sessionDateTime(latest.startedAtEpochMillis)}")
-                }
-            }
-            Button(onClick = onOpenTraining, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = com.app.swnl.core.design.SwnlBackground), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("Ir a mis entrenamientos", fontWeight = FontWeight.Bold)
             }
         }
     }

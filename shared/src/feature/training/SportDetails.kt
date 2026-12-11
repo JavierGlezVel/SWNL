@@ -1,5 +1,8 @@
 package com.app.swnl.feature.training
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+
 import com.app.swnl.core.design.SwnlOutlinedButton as OutlinedButton
 import com.app.swnl.core.design.SwnlTextButton as TextButton
 
@@ -42,7 +45,11 @@ internal fun SportDetails(sport: SportType, form: TrainingForm, enabled: Boolean
                 OutlinedButton(onClick = { onChange(form.copy(exercises = form.exercises + ExerciseForm())) }, enabled = enabled && form.exercises.size < 50) { Text("Añadir ejercicio") }
             }
             SportType.RUNNING -> SportField(form.distance, { onChange(form.copy(distance = it)) }, "Distancia realizada (km)", enabled, KeyboardType.Decimal)
-            SportType.FOOTBALL -> Text("El nombre de la sesión identifica tu trabajo físico, técnico, táctico o partido.")
+            SportType.FOOTBALL -> {
+                Text("Valora cómo te encontraste y cómo ejecutaste las acciones con balón. Son percepciones personales, no medidas objetivas.")
+                FootballRating("Valoración física", "Energía, resistencia y respuesta física durante la sesión.", form.physicalRating, enabled) { onChange(form.copy(physicalRating = it)) }
+                FootballRating("Valoración técnica", "Control, pase, conducción o golpeo según lo trabajado.", form.technicalRating, enabled) { onChange(form.copy(technicalRating = it)) }
+            }
         }
         SportField(form.effort, { onChange(form.copy(effort = it)) }, "Esfuerzo (1–10, opcional)", enabled, KeyboardType.Number)
         Text("El esfuerzo mide la intensidad que sentiste. Tu valoración de rendimiento (1–5) se guarda por separado.", style = MaterialTheme.typography.bodySmall)
@@ -64,8 +71,27 @@ private fun SportField(value: String, onChange: (String) -> Unit, label: String,
 internal fun SessionResults(session: TrainingSession) {
     session.distanceMeters?.let { Text("Distancia: ${it / 1000.0} km") }
     session.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
+    session.physicalRating?.let { Text("Valoración física: $it/5") }
+    session.technicalRating?.let { Text("Valoración técnica: $it/5") }
     session.effort?.let { Text("Esfuerzo: $it/10") }
     session.execution?.let { Text("Series realizadas: ${it.completedSets}/${it.totalSets}") }
     session.recordedExercises.forEach { Text("${it.name}: ${it.sets} × ${it.reps} · ${it.weightKg} kg") }
     if (session.recordedExercises.isNotEmpty()) Text("Volumen total: ${session.volumeKg} kg")
+}
+
+@Composable
+private fun FootballRating(title: String, description: String, value: Int?, enabled: Boolean, onChange: (Int?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(description, style = MaterialTheme.typography.bodySmall)
+        Text("1 Muy baja · 2 Baja · 3 Media · 4 Buena · 5 Muy buena", style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            (1..5).forEach { score ->
+                FilterChip(selected = value == score, onClick = { onChange(score) }, enabled = enabled,
+                    label = { Text(score.toString()) },
+                    modifier = Modifier.semantics { contentDescription = "$title: $score de 5" })
+            }
+        }
+        TextButton(onClick = { onChange(null) }, enabled = enabled && value != null) { Text(if (value == null) "Sin valorar" else "Quitar valoración") }
+    }
 }

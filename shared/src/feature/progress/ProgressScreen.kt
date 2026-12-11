@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -103,6 +104,7 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
     val state by model.state.collectAsStateWithLifecycle()
     val sport = profile.sport
     val accent = sportAccent(sport)
+    var showAllHistory by rememberSaveable(userId, sport) { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().fillMaxHeight(),
@@ -123,6 +125,8 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                 spacedItem { ActivityStatus(state, model::refresh) }
             } else {
                 spacedItem { GoalsPanel(userId, sport, summary.history) }
+                spacedItem { ProgressCharts(summary.history, sport, userId) }
+                spacedItem { com.app.swnl.feature.bodyweight.BodyWeightPanel(userId) }
                 spacedItem {
                     Text("Últimos 7 días", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     ActivityMetrics(summary.recent, sport, accent)
@@ -149,11 +153,16 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                     }
                 }
                 spacedItem {
-                    Text("Historial completo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Text("${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
+                    Text(if (showAllHistory) "Historial completo" else "Últimas sesiones", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Text("Mostrando ${if (showAllHistory) summary.history.size else minOf(5, summary.history.size)} de ${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
+                    if (summary.history.size > 5) {
+                        TextButton(onClick = { showAllHistory = !showAllHistory }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (showAllHistory) "Ver solo las últimas cinco" else "Ver todo el historial")
+                        }
+                    }
                     if (summary.history.isEmpty()) Text("Registra tu primer entrenamiento desde Entrenar.")
                 }
-                items(summary.history, key = { it.id }) { session ->
+                items(if (showAllHistory) summary.history else summary.history.take(5), key = { it.id }) { session ->
                     HistoryCard(session, accent)
                 }
             }
@@ -173,6 +182,8 @@ private fun HistoryCard(session: TrainingSession, accent: Color) {
             training.distanceMeters?.let { Text("Distancia: ${numberText(it / 1000.0)} km") }
             training.averagePaceSeconds()?.let { Text("Ritmo: ${paceText(it)}") }
             training.perceivedPerformance?.let { Text("Rendimiento percibido: $it/5") }
+            training.physicalRating?.let { Text("Valoración física: $it/5") }
+            training.technicalRating?.let { Text("Valoración técnica: $it/5") }
             training.effort?.let { Text("Esfuerzo: $it/10") }
             training.recordedExercises.forEach { exercise ->
                 Text("${exercise.name}: ${exercise.sets} × ${exercise.reps} · ${numberText(exercise.weightKg)} kg")

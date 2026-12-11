@@ -14,11 +14,18 @@ data class TrainingSession(
     val effort: Int? = null,
     val gymExercises: List<GymExercise> = emptyList(),
     val execution: RoutineExecution? = null,
+    val physicalRating: Int? = null,
+    val technicalRating: Int? = null,
 ) {
     val recordedExercises: List<GymExercise> get() = execution?.results() ?: gymExercises
     val volumeKg: Double get() = recordedExercises.sumOf { it.volumeKg }
     fun averagePaceSeconds(): Double? = distanceMeters?.let { durationSeconds / (it / 1000.0) }
     init {
+        listOf(physicalRating, technicalRating).forEach { rating ->
+            require(rating == null || (rating in 1..5 && sport == SportType.FOOTBALL && status == TrainingStatus.COMPLETED)) {
+                "Las valoraciones física y técnica son de 1 a 5 y solo corresponden a sesiones finalizadas de fútbol."
+            }
+        }
         require(execution == null || (sport == SportType.GYM && status != TrainingStatus.SCHEDULED && gymExercises.isEmpty()))
         require(distanceMeters == null || (sport == SportType.RUNNING && distanceMeters in 1..1_000_000))
         require(effort == null || effort in 1..10)

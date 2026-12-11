@@ -1,4 +1,4 @@
-"""Arranque del entorno local de SWNL en Windows."""
+"""Arranque del entorno Android local de SWNL (Python 3.11+)."""
 
 import argparse
 import json
@@ -18,15 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 SUPABASE_VERSION = "supabase@3.2.0"
 
-PORT_OFFSETS = {
-    "SUPABASE_DB_SHADOW_PORT": 0,
-    "SUPABASE_API_PORT": 1,
-    "SUPABASE_DB_PORT": 2,
-    "SUPABASE_STUDIO_PORT": 3,
-    "SUPABASE_LOCAL_SMTP_PORT": 4,
-    "SUPABASE_ANALYTICS_PORT": 7,
-    "SUPABASE_DB_POOLER_PORT": 9,
-}
 
 
 def execute(command):
@@ -49,71 +40,63 @@ def require_success(command, message):
     return result.stdout
 
 
-def configure_ports(base_port):
-    for name, offset in PORT_OFFSETS.items():
-        os.environ[name] = str(
-            base_port + offset
-        )
+def configured_ports(path, base_port=None):
+    """Use the same literal ports as Supabase; environment offsets do not override TOML."""
+    import tomllib
+    with Path(path).open("rb") as source:
+        config = tomllib.load(source)
+    ports = {}
+    for section in ("api", "db", "studio", "local_smtp", "analytics"):
+        settings = config.get(section, {})
+        if section != "db" and not settings.get("enabled", False):
+            if section in ("api", "studio", "local_smtp"):
+                raise RuntimeError(f"Activa [{section}] en supabase/config.toml para el entorno de desarrollo.")
+            continue
+        value = settings.get("port")
+        if type(value) is not int or not 1024 <= value <= 65535:
+            raise RuntimeError(f"Puerto invalido en [{section}] de supabase/config.toml.")
+        ports[section] = value
+    pooler = config.get("db", {}).get("pooler", {})
+    if pooler.get("enabled", False):
+        value = pooler.get("port")
+        if type(value) is not int or not 1024 <= value <= 65535:
+            raise RuntimeError("Puerto invalido en [db.pooler].")
+        ports["pooler"] = value
+    if len(set(ports.values())) != len(ports):
+        raise RuntimeError("Hay puertos repetidos en supabase/config.toml.")
+    if base_port is not None:
+        offsets = {"api": 1, "db": 2, "studio": 3, "local_smtp": 4, "analytics": 7, "pooler": 9}
+        if not 1024 <= base_port <= 65526 or any(ports[name] != base_port + offsets[name] for name in ports):
+            raise RuntimeError("--base-port no coincide con supabase/config.toml. Edita el TOML o elimina esa opcion; no cambia los puertos del servidor.")
+    return ports
 
 
-def check_ports(base_port):
-    for offset in PORT_OFFSETS.values():
-        port = base_port + offset
-
-        with socket.socket(
-            socket.AF_INET,
-            socket.SOCK_STREAM,
-        ) as connection:
-
+def check_ports(ports):
+    for port in ports.values():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as connection:
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
-                connection.setsockopt(
-                    socket.SOL_SOCKET,
-                    socket.SO_EXCLUSIVEADDRUSE,
-                    1,
-                )
-
+                connection.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
             try:
-                connection.bind(
-                    ("0.0.0.0", port)
-                )
-
+                connection.bind(("0.0.0.0", port))
             except OSError:
-                raise RuntimeError(
-                    f"El puerto {port} no esta disponible. "
-                    "Comprueba los puertos reservados "
-                    "o utiliza --base-port 44320."
-                )
-
-    print(
-        "PASS: puertos locales disponibles"
-    )
+                raise RuntimeError(f"El puerto {port} no esta disponible. Libera el puerto o modifica supabase/config.toml de forma coherente.")
+    print("PASS: puertos locales disponibles")
 
 
 def find_adb():
-    local_app_data = os.environ.get(
-        "LOCALAPPDATA",
-        "",
-    )
-
-    adb = (
-        Path(local_app_data)
-        / "Android"
-        / "Sdk"
-        / "platform-tools"
-        / "adb.exe"
-    )
-
-    if adb.is_file():
-        return str(adb)
-
     executable = shutil.which("adb")
-
     if executable:
         return executable
-
-    raise RuntimeError(
-        "No se ha encontrado ADB."
-    )
+    filename = "adb.exe" if os.name == "nt" else "adb"
+    roots = [os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT")]
+    if os.environ.get("LOCALAPPDATA"):
+        roots.append(str(Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk"))
+    roots.extend([str(Path.home() / "Android" / "Sdk"), str(Path.home() / "Library" / "Android" / "sdk")])
+    for root in filter(None, roots):
+        candidate = Path(root) / "platform-tools" / filename
+        if candidate.is_file():
+            return str(candidate)
+    raise RuntimeError("No se ha encontrado ADB. Configura ANDROID_HOME o incluye platform-tools en PATH.")
 
 
 def main():
@@ -122,7 +105,8 @@ def main():
     parser.add_argument(
         "--base-port",
         type=int,
-        default=45320,
+        default=None,
+        help="Valida una base contra el TOML; no cambia la configuracion del servidor.",
     )
 
     parser.add_argument(
@@ -137,20 +121,11 @@ def main():
 
     args = parser.parse_args()
 
-    if not 1024 <= args.base_port <= 65526:
-        raise RuntimeError(
-            "El puerto base no es valido."
-        )
-
     os.chdir(ROOT)
-
-    configure_ports(
-        args.base_port
-    )
-
-    api_port = args.base_port + 1
-    studio_port = args.base_port + 3
-    mailpit_port = args.base_port + 4
+    ports = configured_ports(ROOT / "supabase" / "config.toml", args.base_port)
+    api_port = ports["api"]
+    studio_port = ports["studio"]
+    mailpit_port = ports["local_smtp"]
 
     npx = (
         shutil.which("npx.cmd")
@@ -218,9 +193,7 @@ def main():
     )
 
     if status.returncode != 0:
-        check_ports(
-            args.base_port
-        )
+        check_ports(ports)
 
         print("Iniciando Supabase...", flush=True)
 
@@ -248,8 +221,7 @@ def main():
         if urlparse(current_api).port != api_port:
             raise RuntimeError(
                 "Supabase esta usando otros puertos. "
-                "Detenlo y vuelve a iniciar "
-                "con el puerto base elegido."
+                "Revisa supabase/config.toml y el proyecto en ejecucion."
             )
 
     print("PASS: Supabase iniciado")
@@ -350,7 +322,7 @@ def main():
 
     print()
     print(
-        r"Ejecuta: .\kotlin.bat run -m androidApp"
+        r"Ejecuta: .\kotlin.bat run -m androidApp" if os.name == "nt" else "Ejecuta: ./kotlin run -m androidApp"
     )
 
 

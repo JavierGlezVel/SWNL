@@ -23,6 +23,8 @@ internal data class TrainingEntity(
     val effort: Int?,
     val gymExercisesJson: String?,
     val executionJson: String? = null,
+    val physicalRating: Int? = null,
+    val technicalRating: Int? = null,
 )
 
 @androidx.room3.Entity(tableName = "legacy_training_imports", primaryKeys = ["userId"])

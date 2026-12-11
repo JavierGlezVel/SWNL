@@ -19,7 +19,9 @@ data class TrainingForm(
     val distance: String = "",
     val effort: String = "",
     val notes: String = "",
-    val exercises: List<ExerciseForm> = listOf(ExerciseForm())
+    val exercises: List<ExerciseForm> = listOf(ExerciseForm()),
+    val physicalRating: Int? = null,
+    val technicalRating: Int? = null,
 ) {
     fun toDraft(sport: SportType, now: Long): TrainingDraft {
         require(title.trim().isNotEmpty() && title.trim().length <= 100) { "Introduce un nombre de hasta 100 caracteres." }
@@ -67,9 +69,12 @@ fun paceText(seconds: Double): String {
 }
 
 // Existing sessions and incomplete historical records may legitimately have no sport details.
-data class SportResults(val distanceMeters: Int?, val effort: Int?, val exercises: List<com.app.swnl.domain.model.GymExercise>)
+data class SportResults(val distanceMeters: Int?, val effort: Int?, val exercises: List<com.app.swnl.domain.model.GymExercise>, val physicalRating: Int? = null, val technicalRating: Int? = null)
 
 fun TrainingForm.sportResults(sport: SportType): SportResults {
+    listOf(physicalRating, technicalRating).forEach { rating ->
+        require(rating == null || (sport == SportType.FOOTBALL && rating in 1..5)) { "Las valoraciones de fútbol deben estar entre 1 y 5." }
+    }
     val declaredEffort = effort.trim().takeIf { it.isNotEmpty() }?.let {
         requireNotNull(it.toIntOrNull()?.takeIf { value -> value in 1..10 }) { "El esfuerzo debe estar entre 1 y 10." }
     }
@@ -79,11 +84,12 @@ fun TrainingForm.sportResults(sport: SportType): SportResults {
         sport == SportType.GYM && exercises.isNotEmpty() -> normalized.toDraft(sport, 1)
         else -> null
     }
-    return SportResults(draft?.distanceMeters, declaredEffort, draft?.gymExercises ?: emptyList())
+    return SportResults(draft?.distanceMeters, declaredEffort, draft?.gymExercises ?: emptyList(), physicalRating, technicalRating)
 }
 
 fun com.app.swnl.domain.model.TrainingSession.detailsForm() = TrainingForm(
     distance = distanceMeters?.let { (it / 1000.0).toString() } ?: "",
     effort = effort?.toString() ?: "",
+    physicalRating = physicalRating, technicalRating = technicalRating,
     exercises = gymExercises.map { ExerciseForm(it.name, it.sets.toString(), it.reps.toString(), it.weightKg.toString()) },
 )

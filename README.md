@@ -26,3 +26,11 @@ Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-mu
 Registro, acceso y recuperación utilizan Supabase Auth. Consulta
 [la guía de Supabase local](docs/desarrollo/supabase-local.md) para arrancar Docker,
 configurar la app y probar los correos en el buzón local.
+
+### Demostración y estado del MVP
+
+Consulta el [recorrido de demostración](docs/desarrollo/demostracion-mvp.md)
+para arrancar Android, probar las funciones y revisar las limitaciones.
+El [plan](PLAN_DESARROLLO.md#19-estado-y-pendientes-reales) registra los pendientes.
+Los tests del entorno local se ejecutan con
+`python3 -m unittest discover -s scripts/tests -v` (Python 3.11+).
