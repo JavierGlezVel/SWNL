@@ -23,6 +23,7 @@ dependencies:
   - $libs.androidx.navigation.compose
 
 dependencies@android:
+  - $libs.androidx.activity.compose
   - io.ktor:ktor-client-okhttp:3.6.0
   - $compose.uiTooling
 
@@ -65,4 +66,5 @@ settings@iosSimulatorArm64:
 
 # Supplies host-native SQLite libraries for local Android JVM tests only.
 test-dependencies@android:
+  - $libs.androidx.activity.compose
   - androidx.sqlite:sqlite-bundled-jvm:2.7.1

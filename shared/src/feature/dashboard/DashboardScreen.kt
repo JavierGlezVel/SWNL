@@ -4,6 +4,8 @@ import com.app.swnl.core.design.SwnlTextButton as TextButton
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,7 +58,10 @@ fun DashboardScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("SWNL", color = SwnlGreen, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    com.app.swnl.core.components.SwnlLogo(Modifier.size(48.dp))
+                    Text("SWNL", color = SwnlGreen, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black)
+                }
                 Text("Inicio", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                 Text("Hola, ${profile.name}", style = MaterialTheme.typography.titleLarge)
                 Text("${profile.sport.title} · ${content.focus}", color = accent, style = MaterialTheme.typography.bodyLarge)
