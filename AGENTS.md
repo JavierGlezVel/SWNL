@@ -150,12 +150,10 @@ La regla se aplica también a documentación, configuración, releases y hotfixe
   apunten a documentos eliminados; conservar las evidencias del proceso en Git.
 - La limpieza incluye la plantilla Markdown de PR y los README secundarios;
   no eliminar dependencias, cachés ni archivos externos al proyecto.
-- Preparar un `.txt` con el enlace al repositorio, la memoria PDF con los diez
-  apartados del enunciado y los recursos de demostración. La memoria identifica
-  la app y el número de grupo, sin nombres de integrantes; los autores se
-  identifican en el README. No inventar contribuciones ni evidencias históricas.
+- El usuario se encarga de los archivos de entrega académica. No recrear el
+  directorio `entrega/` ni añadir al README instrucciones sobre esa entrega.
 - Confirmar la versión antes de cerrar la release y registrar etiqueta y commit
   entregados. La limpieza documental no exime de los tests y PRs de Gitflow.
 - El enunciado contiene indicaciones contradictorias sobre incluir el enlace al
-  repositorio dentro de la memoria. Mantener el `.txt` separado y resolver esta
-  ambigüedad con el usuario antes de dar la memoria por definitiva.
+  repositorio dentro de la memoria. Resolver esta
+  ambigüedad con el usuario si solicita preparar la memoria; no crearla por iniciativa propia.
