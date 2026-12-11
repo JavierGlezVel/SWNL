@@ -128,8 +128,8 @@ La regla se aplica también a documentación, configuración, releases y hotfixe
   están permitidos para devolver correcciones ya publicadas.
 - No eliminar automáticamente ramas después de una PR: una release o un hotfix
   puede necesitar integrarse en más de un destino.
-- Los workflows viven en `.github/workflows/` y la plantilla de PR en
-  `.github/pull_request_template.md`. Cualquier cambio en ellos debe mantener
+- Los workflows viven en `.github/workflows/`. La plantilla Markdown de PR se
+  retiró para la entrega; redactar las descripciones directamente. Cualquier cambio en los workflows debe mantener
   obligatoria la validación de ambas plataformas.
 
 ## Higiene del repositorio

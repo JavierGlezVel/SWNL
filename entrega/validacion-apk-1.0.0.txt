@@ -1,8 +1,7 @@
 APK de demostración SWNL 1.0.0 — 11 de diciembre de 2026
 
-Preparada desde features/supabase-remoto, con cambios locales sin commit.
-Base: 8f2cfd04ee435119cede9d605293dcc54e3fb107.
-No representa todavía el commit definitivo de una release publicada.
+Preparada para release/1.0.0 desde develop tras la PR #25.
+La etiqueta v1.0.0 y las notas de GitHub Release identifican el commit final.
 
 Comprobaciones ejecutadas:
 - ./kotlin clean: correcto.
