@@ -29,6 +29,7 @@ internal fun BodyWeightPanel(userId: String) {
     val model = viewModel<BodyWeightViewModel>(key = "body-weight-$userId") { BodyWeightViewModel(repository) }
     val state by model.state.collectAsStateWithLifecycle()
     var deleting by remember(userId) { mutableStateOf<BodyWeight?>(null) }
+    var showChart by rememberSaveable(userId) { mutableStateOf(false) }
     var all by rememberSaveable(userId) { mutableStateOf(false) }
     val today = bodyWeightToday()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -43,7 +44,10 @@ internal fun BodyWeightPanel(userId: String) {
             else -> {
                 Button(onClick = { model.open() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("Registrar peso") }
                 val first = today.minus(89, DateTimeUnit.DAY)
-                TrendCard("Peso · últimos 90 días", state.entries.filter { it.day in first..today }.sortedBy { it.day }.map { TrendPoint(it.day, it.kilograms) }, "kg", MaterialTheme.colorScheme.primary, emptyMessage = "No hay mediciones en estos 90 días. Usa Registrar peso para añadir una.")
+                TextButton(onClick = { showChart = !showChart }) {
+                    Text(if (showChart) "Ocultar evolución del peso" else "Ver evolución del peso")
+                }
+                if (showChart) TrendCard("Peso · últimos 90 días", state.entries.filter { it.day in first..today }.sortedBy { it.day }.map { TrendPoint(it.day, it.kilograms) }, "kg", MaterialTheme.colorScheme.primary, emptyMessage = "No hay mediciones en estos 90 días. Usa Registrar peso para añadir una.")
                 Text("Registros de más reciente a más antiguo", style = MaterialTheme.typography.bodySmall)
                 (if (all) state.entries else state.entries.take(5)).forEach { entry ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

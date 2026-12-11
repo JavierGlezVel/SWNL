@@ -8,7 +8,9 @@ activa y de su deporte principal. No se añaden datos de ejemplo.
 
 - Inicio muestra el último entrenamiento y el resumen de los últimos siete días.
 - Progreso incluye el resumen de siete días, los acumulados y el historial
-  completo, ordenado de más reciente a más antiguo.
+  ordenado de más reciente a más antiguo. Por defecto muestra las últimas cinco
+  sesiones; «Ver todo el historial» despliega el resto en la misma pantalla y
+  permite volver a las últimas cinco. El filtro de las gráficas no limita el historial.
 - Gimnasio: volumen (series × repeticiones × peso), mayor carga registrada por
   ejercicio y duración. Las sesiones antiguas sin detalles no inventan volumen.
 - Running: distancia, duración, ritmo medio ponderado por distancia, mejor

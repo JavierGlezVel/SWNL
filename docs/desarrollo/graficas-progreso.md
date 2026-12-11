@@ -4,6 +4,12 @@ La sección Progreso incorpora Evolución, separada de las tarjetas de acumulado
 Los filtros 7, 30 y 90 días solo afectan a las gráficas, incluyen hoy y utilizan
 fechas del calendario local, incluso cuando hay cambio de horario.
 
+El selector de métrica muestra una única gráfica deportiva cada vez, con las
+opciones del deporte activo. Se recuerda la selección y el periodo por cuenta y
+deporte durante la navegación. En gimnasio, el selector de ejercicio aparece
+solo al consultar peso por ejercicio. La gráfica de peso corporal permanece
+plegada hasta pulsar «Ver evolución del peso» en su propio apartado.
+
 | Deporte | Gráficas |
 | --- | --- |
 | Gimnasio | Mayor peso por serie del ejercicio seleccionado y volumen diario total. |
@@ -51,3 +57,9 @@ como los resultados deportivos actuales.
 - Revisada en el emulador la pantalla Running sin sesiones y selección de 90 días.
 - Revisado también un punto de rendimiento percibido de fútbol con datos existentes.
   Pendiente revisión visual con series múltiples en los tres deportes y validación iOS.
+
+### Selector de gráficas
+
+133 tests Android superados y compilación correcta tras añadir el selector.
+Comprobado en emulador: selección de valoración técnica en fútbol, conservación
+del periodo de 90 días y visualización de una sola gráfica deportiva.

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -103,6 +104,7 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
     val state by model.state.collectAsStateWithLifecycle()
     val sport = profile.sport
     val accent = sportAccent(sport)
+    var showAllHistory by rememberSaveable(userId, sport) { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().fillMaxHeight(),
@@ -151,11 +153,16 @@ fun ProgressScreen(profile: UserProfile, userId: String) {
                     }
                 }
                 spacedItem {
-                    Text("Historial completo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Text("${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
+                    Text(if (showAllHistory) "Historial completo" else "Últimas sesiones", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Text("Mostrando ${if (showAllHistory) summary.history.size else minOf(5, summary.history.size)} de ${summary.history.size} sesiones finalizadas · de más reciente a más antigua", color = SwnlTextSecondary)
+                    if (summary.history.size > 5) {
+                        TextButton(onClick = { showAllHistory = !showAllHistory }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (showAllHistory) "Ver solo las últimas cinco" else "Ver todo el historial")
+                        }
+                    }
                     if (summary.history.isEmpty()) Text("Registra tu primer entrenamiento desde Entrenar.")
                 }
-                items(summary.history, key = { it.id }) { session ->
+                items(if (showAllHistory) summary.history else summary.history.take(5), key = { it.id }) { session ->
                     HistoryCard(session, accent)
                 }
             }
