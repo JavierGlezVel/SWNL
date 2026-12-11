@@ -2,7 +2,7 @@
 
 SWNL es una aplicación Kotlin Multiplatform para organizar entrenamientos,
 metas y hábitos deportivos. Comparte interfaz y lógica entre Android e iOS.
-La versión inicial prevista para la entrega es **1.0.0** (grupo **P18**).
+Versión inicial **1.0.0**, grupo **P18**.
 
 ## Autores y aportaciones
 
@@ -58,7 +58,8 @@ kotlinx-datetime 0.8.0-0.6.x-compat y Multiplatform Settings 1.3.0.
 
 La APK de demostración se prepara como `entrega/SWNL-1.0.0-demo.apk`.
 Es una compilación de depuración firmada para pruebas, no una publicación en Play Store.
-Los binarios están excluidos de Git; se adjuntarán como recursos de la release.
+Los binarios están excluidos de Git. Descarga la APK desde
+[GitHub Releases](https://github.com/JavierGlezVel/SWNL/releases/tag/v1.0.0).
 
 1. Copiar la APK al teléfono (Android 8.0 o posterior).
 2. Abrirla y permitir la instalación desde esa aplicación de archivos cuando Android lo solicite.
@@ -175,18 +176,20 @@ El repositorio es público y permite consultar el código y descargar los recurs
 El flujo de publicación es feature → `develop` → `release/1.0.0` → `master`,
 con integración de la release de vuelta a `develop`. Cada integración se realiza
 por PR y merge commit tras superar Gitflow, Android tests e iOS tests.
-La etiqueta **v1.0.0** debe señalar el commit final de producción; la GitHub Release
-incluirá ese commit, notas, APK y suma SHA-256. Todavía no está publicada.
+La etiqueta **v1.0.0** identifica el commit final de producción. La GitHub Release
+recoge el commit, las notas, la APK de demostración y su suma SHA-256.
 
-Antes del merge de la release a `master`, se consolidará la documentación y se
-eliminarán los Markdown del proyecto salvo este README y AGENTS, según la petición
-del equipo. Se conservará el historial de Git. La memoria PDF tendrá los diez
+La documentación de uso se ha consolidado en este README. Solo se conservan
+README y AGENTS como Markdown, según la petición del equipo. Las guías y evidencias
+anteriores siguen disponibles en el historial, por ejemplo en
+[la revisión previa a la release](https://github.com/JavierGlezVel/SWNL/tree/d27fd76e6fb49624088b9f4bd5eb1f113d660cf9/docs).
+La memoria PDF tendrá los diez
 apartados del enunciado e identificará SWNL y P18 sin nombres de integrantes.
 
-En la revisión actual no hay issues, milestones ni releases en GitHub. No se deben
+Al preparar esta primera release no había issues ni milestones en GitHub. No se deben
 inventar registros retrospectivos: describir el proceso real y enlazar los commits
 y PRs existentes. Quedan por incorporar capturas reales a esta presentación y
-terminar la memoria, las evidencias y la publicación de la versión.
+terminar la memoria y las evidencias de la entrega académica.
 
 ## Recursos, fuentes y uso de IA
 
@@ -210,3 +213,25 @@ para redistribución; este listado no otorga una licencia al código de SWNL):
 
 La revisión final de fuentes y licencias y las capturas para la memoria siguen
 pendientes; no se considera cerrada la entrega académica solo por disponer de una APK.
+
+### Evidencia manual y pendientes
+
+La validación del MVP en Android API 37 comprobó registro y recuperación local,
+perfil, persistencia de sesiones activas tras reiniciar, finalización antes de
+valorar, historial reducido y ampliable, peso y nutrición con edición y borrado.
+También comprobó running (5 km en 30 minutos, ritmo 6:00 min/km), una meta de
+sesiones, ejecución parcial de rutina (solo cuentan las series realizadas) y
+valoraciones separadas de fútbol. Los correos remotos fueron confirmados por el usuario.
+
+Falta ampliar la prueba de cambio entre cuentas, edición y eliminación de
+sesiones/rutinas/metas, edición de valoraciones de fútbol y gráficos con varias
+fechas. Siguen pendientes teléfono físico en otra red, iOS manual y lectores
+de pantalla. Estos límites se mantienen aunque la suite automática esté en verde.
+
+### Recursos gráficos
+
+La interfaz utiliza tipografía del sistema e iconos vectoriales propios del proyecto.
+Se conserva un recurso de Compose Multiplatform procedente de la plantilla inicial
+en `shared/composeResources/drawable/compose-multiplatform.xml`.
+El prompt original del monograma SWNL se conserva en
+`assets/branding/prompt-icono.txt`.

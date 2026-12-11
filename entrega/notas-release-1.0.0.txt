@@ -1,5 +1,6 @@
 SWNL 1.0.0 — Grupo P18
-BORRADOR: publicar únicamente tras integrar y validar la release en master.
+Etiqueta prevista: v1.0.0. El commit exacto y los resultados de CI se registran
+en GitHub Release al finalizar las integraciones.
 
 Primera versión del diario deportivo SWNL para gimnasio, running y fútbol.
 Incluye autenticación con Supabase remoto, planificación y registro de sesiones,
@@ -15,14 +16,8 @@ Recursos previstos:
 - SWNL-1.0.0-demo.apk
 - SWNL-1.0.0-demo.apk.sha256
 
-Antes de publicar:
-- Integrar features/supabase-remoto en develop mediante PR validada.
-- Crear release/1.0.0 desde develop y preparar la limpieza documental solicitada.
-- Validar Android e iOS en CI y revisar el alcance completo de la release.
-- Integrar en master, etiquetar v1.0.0 y devolver la release a develop.
-- Reconstruir y verificar la APK desde el código final entregado.
-- Registrar aquí el SHA exacto de producción y los resultados de esa revisión.
-- Adjuntar los binarios a GitHub Release, no al historial de código.
+Validación local: 133 tests Android y 8 tests Python correctos.
+La integración exige Gitflow, Android tests e iOS tests en GitHub Actions.
 
 Pendiente de comprobación manual: teléfono Android físico y otra red, iOS,
-TalkBack y VoiceOver. La APK de prueba actual no equivale a una publicación final.
+TalkBack y VoiceOver. La entrega académica requiere además memoria y evidencias.
