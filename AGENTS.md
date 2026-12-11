@@ -138,3 +138,24 @@ La regla se aplica también a documentación, configuración, releases y hotfixe
   local, variables de entorno privadas ni claves de firma.
 - Revisar el diff y ejecutar `git diff --check` antes de preparar un commit.
 - Incluir únicamente cambios relacionados con la tarea; conservar el trabajo ajeno.
+
+## Preparación de la entrega académica
+
+- Por petición del usuario, al preparar la integración de la release en `master`,
+  eliminar los archivos `.md` del proyecto salvo `README.md` y `AGENTS.md` de la
+  raíz. No ejecutar esta limpieza durante el desarrollo previo.
+- Antes de eliminarlos, consolidar en el README la información necesaria para
+  configurar, compilar, ejecutar, demostrar y probar la app, las fuentes y
+  atribuciones de recursos y las limitaciones reales. Corregir los enlaces que
+  apunten a documentos eliminados; conservar las evidencias del proceso en Git.
+- La limpieza incluye la plantilla Markdown de PR y los README secundarios;
+  no eliminar dependencias, cachés ni archivos externos al proyecto.
+- Preparar un `.txt` con el enlace al repositorio, la memoria PDF con los diez
+  apartados del enunciado y los recursos de demostración. La memoria identifica
+  la app y el número de grupo, sin nombres de integrantes; los autores se
+  identifican en el README. No inventar contribuciones ni evidencias históricas.
+- Confirmar la versión antes de cerrar la release y registrar etiqueta y commit
+  entregados. La limpieza documental no exime de los tests y PRs de Gitflow.
+- El enunciado contiene indicaciones contradictorias sobre incluir el enlace al
+  repositorio dentro de la memoria. Mantener el `.txt` separado y resolver esta
+  ambigüedad con el usuario antes de dar la memoria por definitiva.
